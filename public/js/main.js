@@ -109,6 +109,26 @@
     });
   }
 
+  // ── Videos de la historia: se reproducen aquí mismo, uno a la vez ──
+  const videos = $$('.video');
+  videos.forEach(fig => {
+    const v = $('video', fig), btn = $('.video__play', fig);
+    btn.addEventListener('click', () => {
+      videos.forEach(o => { const ov = $('video', o); if (ov !== v && !ov.paused) ov.pause(); });
+      v.controls = true;
+      v.play();
+    });
+    v.addEventListener('play', () => fig.classList.add('is-playing'));
+    v.addEventListener('pause', () => { if (!v.seeking) fig.classList.remove('is-playing'); });
+    v.addEventListener('ended', () => { fig.classList.remove('is-playing'); v.controls = false; v.load(); });
+  });
+  // Si el video sale de la pantalla, se pausa
+  const fuera = new IntersectionObserver(es => es.forEach(e => {
+    const v = $('video', e.target);
+    if (!e.isIntersecting && !v.paused) v.pause();
+  }), { threshold: 0.2 });
+  videos.forEach(fig => fuera.observe(fig));
+
   // ── Contador animado ──
   function animateNumber(el, to, format) {
     const from = Number(el.dataset.v || 0);
@@ -149,10 +169,6 @@
     // Sin número de autorización todavía: no mostramos la línea
     if (!cfg.sorteo.autorizacion) $('.premio__auth').hidden = true;
 
-    // Video de la historia
-    const hl = $('#historiaLink');
-    if (cfg.historia && cfg.historia.video) hl.href = cfg.historia.video;
-    else hl.closest('section').remove();
 
     // Fecha del sorteo y cuenta regresiva
     const fecha = new Date(cfg.sorteo.fecha);

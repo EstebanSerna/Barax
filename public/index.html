@@ -93,15 +93,27 @@
 
     <!-- ═════════ LA HISTORIA ═════════ -->
     <section class="section historia" id="historia">
-      <a class="historia__card reveal" id="historiaLink" href="#" target="_blank" rel="noopener">
-        <span class="historia__play" aria-hidden="true"><span></span></span>
-        <span class="historia__txt">
-          <span class="eyebrow">Mira el video</span>
-          <strong data-cfg="historia.titulo">Así empezó todo</strong>
-          <span data-cfg="historia.detalle"></span>
-        </span>
-        <span class="historia__arrow" aria-hidden="true">↗</span>
-      </a>
+      <div class="section__head">
+        <p class="eyebrow reveal">La historia</p>
+        <h2 class="section__title reveal">Míralos. <em>Escúchalos.</em></h2>
+        <p class="section__lead reveal">Antes de cualquier número, esto: los niños de Altos de la Torre, y la invitación de la tribu Baráx.</p>
+      </div>
+      <div class="videos">
+        <figure class="video reveal">
+          <div class="video__frame">
+            <video src="/video/ninos.mp4" poster="/video/ninos.jpg" preload="none" playsinline></video>
+            <button class="video__play" type="button" aria-label="Reproducir: Los niños de Altos de la Torre"><span></span></button>
+          </div>
+          <figcaption><strong>Esto no es solo una cancha</strong><span>Los niños de Altos de la Torre · 1:48</span></figcaption>
+        </figure>
+        <figure class="video reveal" style="--d:.12s">
+          <div class="video__frame">
+            <video src="/video/invitacion.mp4" poster="/video/invitacion.jpg" preload="none" playsinline></video>
+            <button class="video__play" type="button" aria-label="Reproducir: La invitación de la tribu Baráx"><span></span></button>
+          </div>
+          <figcaption><strong>Una invitación</strong><span>La tribu Baráx · 1:32</span></figcaption>
+        </figure>
+      </div>
     </section>
 
     <!-- ═════════ LA CAUSA ═════════ -->

@@ -302,7 +302,7 @@ function huella(ruta) {
   return huellas.get(ruta);
 }
 const paginaHtml = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8')
-  .replace(/(src|href|content)="\/((?:css|js|img)\/[^"?#]+)"/g, (m, attr, ruta) => {
+  .replace(/(src|href|content|poster)="\/((?:css|js|img|video)\/[^"?#]+)"/g, (m, attr, ruta) => {
     const v = huella(ruta);
     return v ? `${attr}="/${ruta}?v=${v}"` : m;
   });
