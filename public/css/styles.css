@@ -534,3 +534,52 @@ input.qty__n::-webkit-outer-spin-button, input.qty__n::-webkit-inner-spin-button
   .video:nth-child(2) figcaption { margin-top: 18px; }
 }
 .drop__preview[hidden], .premio__auth[hidden] { display: none; }
+
+/* ═════════ LA CANCHA HOY (zona de compra) ═════════ */
+.cancha-hoy { position: relative; max-width: 760px; margin: 0 auto 28px; border-radius: 30px; overflow: hidden; border: 1px solid rgba(255, 200, 97, .18); background: radial-gradient(90% 70% at 50% 100%, rgba(255, 200, 97, .09), transparent 70%), linear-gradient(180deg, #0a0918, #110e24); }
+.cancha-hoy__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cancha-hoy::after { content: ''; display: block; height: clamp(250px, 40vw, 360px); }
+.cancha-hoy__txt { position: relative; z-index: 1; padding: clamp(20px, 3vw, 28px) clamp(20px, 4vw, 34px) 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.cancha-hoy__txt .eyebrow { margin: 0; flex-basis: 100%; }
+.cancha-hoy__estado { font-family: var(--serif); font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 350; line-height: 1.2; }
+.cancha-hoy__estado b { color: var(--gold); font-weight: 500; }
+.cancha-hoy__falta { color: var(--ink-dim); font-size: .92rem; }
+.cancha-hoy__falta b { color: var(--ink); }
+
+/* ═════════ CELULAR ═════════ */
+.videos__hint { display: none; }
+@media (max-width: 640px) {
+  .section { padding-block: clamp(64px, 16vw, 96px); }
+  .section__head { margin-bottom: 34px; }
+
+  /* Videos: se asoma el segundo y una pista para deslizar */
+  .video { flex-basis: 74vw; }
+  .videos__hint { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; color: var(--ink-mute); font-size: .82rem; }
+  .videos__hint span { width: 6px; height: 6px; border-radius: 50%; background: rgba(244, 236, 223, .25); transition: background .3s, width .3s; }
+  .videos__hint span.is-on { width: 18px; border-radius: 3px; background: var(--gold); }
+  .videos__hint span:last-of-type { margin-right: 6px; }
+
+  /* Mapa de las 1000: más compacto */
+  .grid { grid-template-columns: repeat(40, 1fr); gap: 1.5px; }
+  .grid i { border-radius: 1px; }
+  .grid i:hover { transform: none; }
+  .grid-wrap { padding: 14px; }
+
+  /* El ranking ya no se queda pegado */
+  .contagio { position: static; padding: 24px; }
+
+  /* Campos de 16px: el iPhone no hace zoom al escribir */
+  .field input, .field textarea, .consulta__form input { font-size: 16px; }
+
+  .wizard { border-radius: 24px; padding: 24px 18px; }
+  .wizard__steps { font-size: .72rem; gap: 6px; }
+  .chips { flex-wrap: wrap; }
+  .cancha-hoy { border-radius: 24px; margin-bottom: 18px; }
+  .cancha-hoy::after { height: 250px; }
+
+  .reveal-modal { padding: 16px; place-items: start center; }
+  .reveal-modal__inner { padding-top: 64px; }
+  .reveal-modal__close { top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; }
+  .share { padding: 22px 16px; }
+  .toast { max-width: calc(100vw - 32px); width: max-content; border-radius: 20px; text-align: center; bottom: max(20px, env(safe-area-inset-bottom)); }
+}

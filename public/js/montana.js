@@ -206,62 +206,19 @@
       }
     }
 
-    // ── La cancha: sus reflectores se encienden con la meta ──
+    // ── La cancha: sus reflectores se encienden con la meta (dibujo en cancha.js) ──
     progresoVis += (progreso - progresoVis) * 0.02;
     const ct = portrait ? 0.7 : 0.6;
     const cu = portrait ? 0.06 : 0.42;
     const cTop = ridgeFront(ct);
-    const ccx = ct * W + ox;
-    const ccy = cTop + 6 + cu * (bottom - cTop - 6) + oy;
-    const fw = Math.min(W * (portrait ? 0.26 : 0.12), 190), fh = fw * 0.42, sk = fw * 0.16;
-    const P = [[ccx - fw / 2 + sk, ccy - fh / 2], [ccx + fw / 2 - sk, ccy - fh / 2], [ccx + fw / 2, ccy + fh / 2], [ccx - fw / 2, ccy + fh / 2]];
-    const pv = progresoVis;
-    const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-    // Halo de luz sobre la cancha
-    if (pv > 0.01) {
-      const hg = ctx.createRadialGradient(ccx, ccy, 0, ccx, ccy, fw * 1.3);
-      hg.addColorStop(0, `rgba(255,236,190,${0.32 * pv})`);
-      hg.addColorStop(1, 'rgba(255,236,190,0)');
-      ctx.fillStyle = hg;
-      ctx.fillRect(ccx - fw * 1.4, ccy - fw * 1.4, fw * 2.8, fw * 2.8);
+    if (window.Cancha) {
+      window.Cancha.dibujar(ctx, {
+        cx: ct * W + ox,
+        cy: cTop + 6 + cu * (bottom - cTop - 6) + oy,
+        w: Math.min(W * (portrait ? 0.26 : 0.12), 190),
+        progreso: progresoVis, tiempo: time, glow: GOLD,
+      });
     }
-    ctx.beginPath(); P.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath();
-    ctx.fillStyle = '#0b1016'; ctx.fill();
-    const grass = ctx.createLinearGradient(0, ccy - fh / 2, 0, ccy + fh / 2);
-    grass.addColorStop(0, `rgba(60,150,90,${0.12 + 0.55 * pv})`);
-    grass.addColorStop(1, `rgba(40,120,75,${0.18 + 0.6 * pv})`);
-    ctx.fillStyle = grass; ctx.fill();
-    ctx.strokeStyle = `rgba(244,240,225,${0.22 + 0.6 * pv})`;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    // Línea central, círculo y áreas
-    const m1 = lerp(P[0], P[1], 0.5), m2 = lerp(P[3], P[2], 0.5);
-    ctx.beginPath(); ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(ccx, ccy, fh * 0.22, fh * 0.16, 0, 0, 6.283); ctx.stroke();
-    for (const lado of [0, 1]) {
-      const a = lerp(lado ? P[1] : P[0], lado ? P[2] : P[3], 0.3);
-      const b = lerp(lado ? P[1] : P[0], lado ? P[2] : P[3], 0.7);
-      const dx = (lado ? -1 : 1) * fw * 0.1;
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + dx, a[1]); ctx.lineTo(b[0] + dx, b[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-    }
-    // Torres de iluminación
-    const torres = [lerp(P[0], P[3], -0.15), lerp(P[1], P[2], -0.15), [P[3][0] - 6, P[3][1] + 4], [P[2][0] + 6, P[2][1] + 4]];
-    torres.forEach((tq, i) => {
-      const alto = fh * (i < 2 ? 0.9 : 1.1);
-      ctx.strokeStyle = 'rgba(200,195,220,0.35)';
-      ctx.beginPath(); ctx.moveTo(tq[0], tq[1]); ctx.lineTo(tq[0], tq[1] - alto); ctx.stroke();
-      // Cada torre se prende a su ritmo: 25 %, 50 %, 75 % y 100 % de la meta
-      const umbral = (i + 1) / 4;
-      const k = Math.min(1, Math.max(0, (pv - (umbral - 0.25)) / 0.25));
-      ctx.fillStyle = k > 0.02 ? `rgba(255,250,230,${0.4 + 0.6 * k})` : 'rgba(120,115,140,0.6)';
-      ctx.fillRect(tq[0] - 3, tq[1] - alto - 2, 6, 3);
-      if (k > 0.02) {
-        const s2 = (18 + 34 * k) * (portrait ? 1 : 1.1);
-        ctx.globalAlpha = 0.5 + 0.5 * k;
-        ctx.drawImage(GOLD, tq[0] - s2 / 2, tq[1] - alto - s2 / 2, s2, s2);
-        ctx.globalAlpha = 1;
-      }
-    });
   }
 
   let rafId = 0;

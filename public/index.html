@@ -114,6 +114,7 @@
           <figcaption><strong>Una invitación</strong><span>La tribu Baráx · 1:32</span></figcaption>
         </figure>
       </div>
+      <p class="videos__hint" aria-hidden="true"><span class="is-on"></span><span></span> Desliza para ver el otro</p>
     </section>
 
     <!-- ═════════ LA CAUSA ═════════ -->
@@ -240,6 +241,15 @@
         <p class="eyebrow reveal">Participa</p>
         <h2 class="section__title reveal">Tu luz, <em>tu número</em></h2>
         <p class="section__lead reveal" id="refBanner" hidden></p>
+      </div>
+
+      <div class="cancha-hoy reveal" id="canchaHoy" aria-live="polite">
+        <div class="cancha-hoy__txt">
+          <p class="eyebrow">La cancha hoy</p>
+          <p class="cancha-hoy__estado"><b data-ch="encendidos">0 de 4</b> reflectores encendidos</p>
+          <p class="cancha-hoy__falta" data-ch="falta">Cada boleta acerca la primera luz.</p>
+        </div>
+        <canvas class="cancha-hoy__canvas" aria-hidden="true"></canvas>
       </div>
 
       <form class="wizard reveal" id="wizard" novalidate>
@@ -383,6 +393,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="/js/cancha.js"></script>
   <script src="/js/montana.js"></script>
   <script src="/js/main.js"></script>
   <script src="/js/participa.js"></script>

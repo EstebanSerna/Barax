@@ -128,6 +128,12 @@
     if (!e.isIntersecting && !v.paused) v.pause();
   }), { threshold: 0.2 });
   videos.forEach(fig => fuera.observe(fig));
+  // Pista de deslizar en celular: el punto activo sigue al video visible
+  const carril = $('.videos'), puntos = $$('.videos__hint span');
+  if (carril && puntos.length) carril.addEventListener('scroll', () => {
+    const i = carril.scrollLeft > (carril.scrollWidth - carril.clientWidth) / 2 ? 1 : 0;
+    puntos.forEach((p, k) => p.classList.toggle('is-on', k === i));
+  }, { passive: true });
 
   // ── Contador animado ──
   function animateNumber(el, to, format) {
@@ -252,6 +258,7 @@
       else new IntersectionObserver(([e], o) => { if (e.isIntersecting) { setBar(); o.disconnect(); } }, { threshold: 0.5 }).observe(bar);
 
       if (window.Montana) Montana.setMapa(s.mapa);
+      document.dispatchEvent(new CustomEvent('barax:stats', { detail: s }));
       if (gridLit) paintGrid(false);
     } catch (e) { console.warn('stats', e); }
   }
