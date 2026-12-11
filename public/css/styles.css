@@ -254,7 +254,15 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
   .pasos { grid-template-columns: 1fr 1fr; row-gap: 44px; }
   .pasos__line { display: none; }
 }
-@media (max-width: 520px) { .pasos { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  /* Celular: una línea de tiempo compacta, número a la izquierda y texto al lado */
+  .pasos { grid-template-columns: 1fr; row-gap: 22px; }
+  .paso:not(:last-child)::before { content: ''; position: absolute; left: 21.5px; top: 44px; bottom: -22px; width: 1px; background: rgba(255, 200, 97, .35); }
+  .paso { display: grid; grid-template-columns: 44px 1fr; column-gap: 16px; align-items: start; }
+  .paso__n { grid-row: span 2; width: 44px; height: 44px; margin: 0; font-size: .95rem; box-shadow: 0 0 0 5px var(--night), 0 0 24px -6px rgba(255, 200, 97, .45); }
+  .paso h3 { font-size: 1.05rem; margin: 2px 0 2px; }
+  .paso p { font-size: .9rem; line-height: 1.45; }
+}
 
 /* ═════════ META ═════════ */
 .meta { background: linear-gradient(var(--night), var(--night-2) 30%, var(--night-2) 70%, var(--night)); }
