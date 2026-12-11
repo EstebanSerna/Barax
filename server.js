@@ -115,7 +115,13 @@ function sesion(req) {
   return { ...u, rol: 'verificador' };
 }
 
+// Huella del panel: si se publica una versión nueva, los paneles abiertos se recargan solos
+const VERSION_PANEL = crypto.createHash('sha1')
+  .update(fs.readFileSync(path.join(__dirname, 'views', 'admin.html')))
+  .digest('hex').slice(0, 10);
+
 function soloAdmin(req, res, next) {
+  res.set('X-Barax-Version', VERSION_PANEL);
   const u = sesion(req);
   if (!u) return res.status(401).json({ error: 'Tu sesión terminó. Vuelve a entrar.' });
   // Protección extra: las acciones solo se aceptan desde el propio panel

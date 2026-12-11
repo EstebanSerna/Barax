@@ -124,12 +124,18 @@
     const $ = s => document.querySelector(s);
     const money = n => '$' + n.toLocaleString('es-CO');
     const pad = n => String(n).padStart(3, '0');
-    let estado = 'pendiente', q = '', ultimas = [];
+    let estado = 'pendiente', q = '', ultimas = [], versionPanel = null;
 
     // Toda llamada al panel lleva la marca del panel; si la sesión terminó, vuelve a la entrada
     async function api(url, opts = {}) {
       const r = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Barax': 'panel', ...(opts.headers || {}) } });
-      if (r.status === 401) { location.reload(); throw new Error('sesión'); }
+      if (r.status === 401) { location.reload(); return new Promise(() => {}); }
+      // Si se publicó una versión nueva del panel, recarga (salvo que haya una ventana abierta)
+      const v = r.headers.get('X-Barax-Version');
+      if (v) {
+        if (!versionPanel) versionPanel = v;
+        else if (v !== versionPanel && $('#listo').hidden && $('#visor').hidden) { location.reload(); return new Promise(() => {}); }
+      }
       return r;
     }
 
@@ -176,12 +182,12 @@
           const n = el('button', 'btn no', 'Anular'); n.onclick = () => accion(c.id, 'rechazar', c);
           acc.append(n);
         }
-        const wa = el('a', 'btn', 'WhatsApp');
-        const textoWa = c.estado === 'aprobada' ? mensajeAprobada(c)
-          : `Hola, ${c.nombre.split(' ')[0]}. Te escribimos de la tribu Baráx por tu boleta (código ${c.codigo}).`;
-        if (c.estado === 'aprobada') wa.textContent = 'Avisarle por WhatsApp';
-        wa.href = `https://wa.me/57${c.telefono}?text=${encodeURIComponent(textoWa)}`; wa.target = '_blank'; wa.rel = 'noopener';
-        acc.append(wa);
+        // El mensaje de WhatsApp solo existe cuando el pago ya fue verificado y aprobado
+        if (c.estado === 'aprobada') {
+          const wa = el('a', 'btn', 'Avisarle por WhatsApp');
+          wa.href = `https://wa.me/57${c.telefono}?text=${encodeURIComponent(mensajeAprobada(c))}`; wa.target = '_blank'; wa.rel = 'noopener';
+          acc.append(wa);
+        }
 
         f.append(th, quien, meta, nums, acc);
         lista.append(f);
@@ -287,12 +293,6 @@
             cargarEquipo();
           };
           fila.append(info, si, no);
-          if (p.telefono) {
-            const wa = el('a', 'btn', 'WhatsApp');
-            wa.href = `https://wa.me/57${p.telefono}?text=${encodeURIComponent(`Hola, ${p.nombre.split(' ')[0]} ✨ Ya tienes acceso al panel de la tribu Baráx. Entra en ${location.origin}/admin con tu usuario "${p.usuario}" y tu clave.`)}`;
-            wa.target = '_blank'; wa.rel = 'noopener';
-            fila.append(wa);
-          }
           cont.append(fila);
           return;
         }
@@ -326,6 +326,8 @@
 
     cargar();
     setInterval(cargar, 60000);
+    // Al volver al panel (por ejemplo, después de WhatsApp) se actualiza enseguida
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) cargar(); });
   </script>
 </body>
 </html>
