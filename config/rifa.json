@@ -2,14 +2,27 @@
   "nombre": "Baráx",
   "lema": "Mil luces para una misma montaña",
   "comunidad": {
-    "nombre": "[Nombre de la comunidad]",
+    "nombre": "Una cancha para los niños de [nombre de la comunidad]",
     "lugar": "[Barrio / Comuna], Medellín",
-    "descripcion": "[Cuéntanos quiénes son, cómo viven y por qué los elegimos. Dos o tres frases honestas bastan.]"
+    "descripcion": "Los niños de [nombre de la comunidad] ya saben jugar. Lo que les falta es el lugar. Vamos a construirles una cancha: un espacio propio para correr, caerse, levantarse y volver a jugar.",
+    "causaCorta": "la cancha de los niños de [nombre de la comunidad]"
   },
   "destino": [
-    { "titulo": "[Destino 1]", "detalle": "[Qué se hará con esta parte]", "porcentaje": 40 },
-    { "titulo": "[Destino 2]", "detalle": "[Qué se hará con esta parte]", "porcentaje": 35 },
-    { "titulo": "[Destino 3]", "detalle": "[Qué se hará con esta parte]", "porcentaje": 25 }
+    {
+      "titulo": "El terreno",
+      "detalle": "[Adecuación y nivelación del espacio donde va a quedar la cancha]",
+      "porcentaje": 40
+    },
+    {
+      "titulo": "La cancha",
+      "detalle": "[Superficie, demarcación, porterías y mallas]",
+      "porcentaje": 35
+    },
+    {
+      "titulo": "Para jugar",
+      "detalle": "[Balones, petos y lo necesario para el primer partido]",
+      "porcentaje": 25
+    }
   ],
   "premio": {
     "titulo": "[Nombre del premio]",
@@ -29,14 +42,31 @@
   "pago": {
     "instrucciones": "Transfiere el valor exacto y guarda el comprobante. Lo vas a subir en el siguiente paso.",
     "cuentas": [
-      { "medio": "Nequi", "numero": "[300 000 0000]", "titular": "[Nombre del titular]" },
-      { "medio": "Bancolombia · Ahorros", "numero": "[000-000000-00]", "titular": "[Nombre del titular]" },
-      { "medio": "Llave Bre-B", "numero": "[@barax]", "titular": "[Nombre del titular]" }
+      {
+        "medio": "Nequi",
+        "numero": "[300 000 0000]",
+        "titular": "[Nombre del titular]"
+      },
+      {
+        "medio": "Bancolombia · Ahorros",
+        "numero": "[000-000000-00]",
+        "titular": "[Nombre del titular]"
+      },
+      {
+        "medio": "Llave Bre-B",
+        "numero": "[@barax]",
+        "titular": "[Nombre del titular]"
+      }
     ]
   },
   "contacto": {
     "whatsapp": "573000000000",
     "instagram": "barax",
     "email": "hola@barax.co"
+  },
+  "historia": {
+    "titulo": "Así empezó todo",
+    "detalle": "La tribu Baráx y los niños de la comunidad. Míralo antes de seguir: ahí está el porqué.",
+    "video": "https://www.instagram.com/reel/Dgyp8i9t8xW/"
   }
 }

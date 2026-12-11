@@ -51,7 +51,7 @@
 
   // ── Manifiesto: las palabras se encienden con el scroll ──
   const manifesto = $('[data-words]');
-  const doradas = ['roto.', 'ciudad,', 'presencia.', 'misma'];
+  const doradas = ['roto.', 'ciudad,', 'misma', 'cancha,', 'risa.'];
   manifesto.innerHTML = manifesto.textContent.trim().split(/\s+/)
     .map(w => `<span class="w${doradas.includes(w) ? ' is-gold' : ''}">${w}</span>`).join(' ');
   const words = $$('.w', manifesto);
@@ -145,6 +145,11 @@
       dest.appendChild(art);
       observe(art);
     });
+
+    // Video de la historia
+    const hl = $('#historiaLink');
+    if (cfg.historia && cfg.historia.video) hl.href = cfg.historia.video;
+    else hl.closest('section').remove();
 
     // Fecha del sorteo y cuenta regresiva
     const fecha = new Date(cfg.sorteo.fecha);

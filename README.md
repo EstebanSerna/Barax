@@ -2,9 +2,11 @@
 
 > Mil luces para una misma montaña.
 
+La tribu Baráx rifa 1000 boletas para construir una **cancha donde los niños de una comunidad de Medellín puedan jugar**.
+
 Landing y sistema de la rifa social de **Baráx**: 1000 boletas de $20.000 para una comunidad de Medellín.
 
-Cada boleta es una luz en la montaña del inicio. Cuando una compra se confirma, su luz se enciende de verdad en la página.
+Cada boleta es una luz en la montaña del inicio. Cuando una compra se confirma, su luz se enciende de verdad en la página. En medio está la cancha: sus cuatro reflectores se prenden al 25 %, 50 %, 75 % y 100 % de la meta.
 
 ---
 

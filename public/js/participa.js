@@ -198,8 +198,8 @@
 
     const link = enlace(data.ref);
     const nums = data.numeros.map(B().pad3).join(', ');
-    const comunidad = B().config?.comunidad?.nombre || 'una comunidad de Medellín';
-    const texto = `Acabo de encender ${data.numeros.length === 1 ? 'una luz' : data.numeros.length + ' luces'} para ${comunidad} con Baráx ✨ (${data.numeros.length === 1 ? 'mi número' : 'mis números'}: ${nums}).\n\nSon mil boletas de $20.000. Mil personas. Una misma montaña.\n¿Encendemos la tuya? ${link}`;
+    const causa = B().config?.comunidad?.causaCorta || 'la cancha de los niños de una comunidad de Medellín';
+    const texto = `Acabo de encender ${data.numeros.length === 1 ? 'una luz' : data.numeros.length + ' luces'} para ${causa} con la tribu Baráx ⚽✨ (${data.numeros.length === 1 ? 'mi número' : 'mis números'}: ${nums}).\n\nSon mil boletas de $20.000 para que unos niños tengan dónde jugar. Mil personas. Una misma montaña.\n¿Encendemos la tuya? ${link}`;
     $('#shareWa').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
   }
 
@@ -291,14 +291,14 @@
     g.textAlign = 'center';
     g.fillStyle = '#ffc861';
     g.font = '700 30px Manrope, sans-serif';
-    g.fillText('B A R Á X', W / 2, 190);
+    g.fillText('T R I B U   B A R Á X', W / 2, 190);
 
     g.fillStyle = '#f4ecdf';
     g.font = '300 92px Fraunces, serif';
     g.fillText('Encendí una luz', W / 2, 400);
     g.font = 'italic 300 92px Fraunces, serif';
     g.fillStyle = '#ffc861';
-    g.fillText('en la montaña.', W / 2, 505);
+    g.fillText('para su cancha.', W / 2, 505);
 
     // Números
     const nums = data.numeros.map(n => B().pad3(n));
@@ -316,8 +316,8 @@
 
     g.fillStyle = '#b9b0c9';
     g.font = '500 40px Manrope, sans-serif';
-    const comunidad = B().config?.comunidad?.nombre || 'una comunidad de Medellín';
-    wrap(g, `Mil boletas. Mil personas. Una misma montaña. Por ${comunidad}.`, W / 2, 1090, 820, 56);
+    const causa = B().config?.comunidad?.causaCorta || 'la cancha de los niños';
+    wrap(g, `Mil boletas para que unos niños tengan dónde jugar. Por ${causa}.`, W / 2, 1090, 820, 56);
 
     g.fillStyle = '#f4ecdf';
     g.font = 'italic 400 58px Fraunces, serif';
