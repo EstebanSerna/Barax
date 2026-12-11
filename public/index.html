@@ -177,64 +177,6 @@
       </ol>
     </section>
 
-    <!-- ═════════ LA META ═════════ -->
-    <section class="section meta" id="meta">
-      <div class="section__head">
-        <p class="eyebrow reveal">Cómo vamos</p>
-        <h2 class="section__title reveal">La cancha se está <em>encendiendo</em></h2>
-        <p class="section__lead reveal">Cada boleta confirmada enciende una luz en la montaña. Cuando lleguemos a mil, se prenden todos los reflectores de la cancha.</p>
-      </div>
-
-      <div class="meta__top">
-        <div class="meta__big reveal">
-          <span class="meta__money" data-stat="recaudado" data-format="money">$0</span>
-          <span class="meta__of">reunidos de <b data-stat="meta" data-format="money">$20.000.000</b></span>
-        </div>
-        <div class="meta__bar reveal" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="metaBar">
-          <div class="meta__fill" id="metaFill"><span class="meta__tip"></span></div>
-          <div class="meta__pend" id="metaPend"></div>
-          <span class="meta__pct" id="metaPct">0%</span>
-        </div>
-      </div>
-
-      <div class="meta__stats">
-        <div class="stat reveal"><span class="stat__n" data-stat="aprobadas">0</span><span class="stat__l">luces encendidas</span></div>
-        <div class="stat reveal"><span class="stat__n" data-stat="personas">0</span><span class="stat__l">personas que dijeron sí</span></div>
-        <div class="stat reveal"><span class="stat__n" data-stat="pendientes">0</span><span class="stat__l">luces en verificación</span></div>
-        <div class="stat reveal"><span class="stat__n" data-stat="disponibles">1000</span><span class="stat__l">luces esperando dueño</span></div>
-      </div>
-
-      <div class="grid-wrap reveal">
-        <div class="grid-legend">
-          <span><i class="lg lg--on"></i>Encendida</span>
-          <span><i class="lg lg--pend"></i>En verificación</span>
-          <span><i class="lg lg--off"></i>Disponible</span>
-          <span class="grid-hover" id="gridHover">Pasa el cursor sobre un número</span>
-        </div>
-        <div class="grid" id="grid" aria-label="Mapa de las 1000 boletas"></div>
-      </div>
-    </section>
-
-    <!-- ═════════ GRATITUD ═════════ -->
-    <section class="section gratitud" id="gratitud">
-      <div class="section__head">
-        <p class="eyebrow reveal">Muro de gratitud</p>
-        <h2 class="section__title reveal">Gracias a quienes <em>ya están aquí</em></h2>
-        <p class="section__lead reveal">Cada nombre es alguien que eligió estar. No por obligación. Por amor a unos niños que sueñan con un lugar en dónde jugar.</p>
-      </div>
-      <div class="marquee" aria-label="Personas que apoyan"></div>
-      <div class="marquee marquee--reverse" aria-hidden="true"></div>
-
-      <div class="gratitud__grid">
-        <div class="mensajes" id="mensajes"></div>
-        <aside class="contagio reveal">
-          <h3>Quienes más luz han contagiado</h3>
-          <p>Cuando compartes tu enlace, cada boleta que llega por ti suma aquí.</p>
-          <ol id="contagios" class="contagio__list"></ol>
-        </aside>
-      </div>
-    </section>
-
     <!-- ═════════ PARTICIPA ═════════ -->
     <section class="section participa" id="participa">
       <div class="section__head">
@@ -308,6 +250,64 @@
           <div class="step__nav"><button type="button" class="btn btn--ghost" data-prev>Atrás</button><button type="submit" class="btn btn--gold btn--big magnetic" id="submitBtn">Encender mi luz</button></div>
         </fieldset>
       </form>
+    </section>
+
+    <!-- ═════════ LA META ═════════ -->
+    <section class="section meta" id="meta">
+      <div class="section__head">
+        <p class="eyebrow reveal">Cómo vamos</p>
+        <h2 class="section__title reveal">La cancha se está <em>encendiendo</em></h2>
+        <p class="section__lead reveal">Cada boleta confirmada enciende una luz en la montaña. Cuando lleguemos a mil, se prenden todos los reflectores de la cancha.</p>
+      </div>
+
+      <div class="meta__top">
+        <div class="meta__big reveal">
+          <span class="meta__money" data-stat="recaudado" data-format="money">$0</span>
+          <span class="meta__of">reunidos de <b data-stat="meta" data-format="money">$20.000.000</b></span>
+        </div>
+        <div class="meta__bar reveal" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="metaBar">
+          <div class="meta__fill" id="metaFill"><span class="meta__tip"></span></div>
+          <div class="meta__pend" id="metaPend"></div>
+          <span class="meta__pct" id="metaPct">0%</span>
+        </div>
+      </div>
+
+      <div class="meta__stats">
+        <div class="stat reveal"><span class="stat__n" data-stat="aprobadas">0</span><span class="stat__l">luces encendidas</span></div>
+        <div class="stat reveal"><span class="stat__n" data-stat="personas">0</span><span class="stat__l">personas que dijeron sí</span></div>
+        <div class="stat reveal"><span class="stat__n" data-stat="pendientes">0</span><span class="stat__l">luces en verificación</span></div>
+        <div class="stat reveal"><span class="stat__n" data-stat="disponibles">1000</span><span class="stat__l">luces esperando dueño</span></div>
+      </div>
+
+      <div class="grid-wrap reveal">
+        <div class="grid-legend">
+          <span><i class="lg lg--on"></i>Encendida</span>
+          <span><i class="lg lg--pend"></i>En verificación</span>
+          <span><i class="lg lg--off"></i>Disponible</span>
+          <span class="grid-hover" id="gridHover">Pasa el cursor sobre un número</span>
+        </div>
+        <div class="grid" id="grid" aria-label="Mapa de las 1000 boletas"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ GRATITUD ═════════ -->
+    <section class="section gratitud" id="gratitud">
+      <div class="section__head">
+        <p class="eyebrow reveal">Muro de gratitud</p>
+        <h2 class="section__title reveal">Gracias a quienes <em>ya están aquí</em></h2>
+        <p class="section__lead reveal">Cada nombre es alguien que eligió estar. No por obligación. Por amor a unos niños que sueñan con un lugar en dónde jugar.</p>
+      </div>
+      <div class="marquee" aria-label="Personas que apoyan"></div>
+      <div class="marquee marquee--reverse" aria-hidden="true"></div>
+
+      <div class="gratitud__grid">
+        <div class="mensajes" id="mensajes"></div>
+        <aside class="contagio reveal">
+          <h3>Quienes más luz han contagiado</h3>
+          <p>Cuando compartes tu enlace, cada boleta que llega por ti suma aquí.</p>
+          <ol id="contagios" class="contagio__list"></ol>
+        </aside>
+      </div>
     </section>
 
     <!-- ═════════ CONSULTA ═════════ -->

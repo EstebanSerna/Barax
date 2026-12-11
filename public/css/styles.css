@@ -328,7 +328,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 .contagio__list li.empty { color: var(--ink-mute); font-style: italic; }
 
 /* ═════════ PARTICIPA ═════════ */
-.participa { background: radial-gradient(60% 50% at 50% 0%, rgba(255, 176, 59, .1), transparent 70%); }
+.participa { background: radial-gradient(55% 30% at 50% 32%, rgba(255, 176, 59, .1), transparent 100%); }
 .participa .section__head { text-align: center; margin-inline: auto; }
 .participa .eyebrow::before { display: none; }
 #refBanner { margin-inline: auto; color: var(--gold); font-family: var(--serif); font-style: italic; }
