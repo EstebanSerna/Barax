@@ -76,13 +76,9 @@
     const marca = (el, mal) => el.classList.toggle('is-bad', mal);
     const nombreMal = f.nombre.value.trim().split(/\s+/).length < 2;
     marca(f.nombre, nombreMal); if (nombreMal) errores.push('Escribe tu nombre y apellido.');
-    const docMal = f.documento.value.replace(/\D/g, '').length < 5;
-    marca(f.documento, docMal); if (docMal) errores.push('Revisa tu documento.');
     const tel = f.telefono.value.replace(/\D/g, '').slice(-10);
     const telMal = !/^3\d{9}$/.test(tel);
     marca(f.telefono, telMal); if (telMal) errores.push('El celular debe tener 10 dígitos y empezar por 3.');
-    const mailMal = f.email.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value);
-    marca(f.email, mailMal); if (mailMal) errores.push('Revisa tu correo.');
     if (errores.length) { B().toast(errores[0]); return false; }
     return true;
   }

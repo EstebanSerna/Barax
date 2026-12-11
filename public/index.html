@@ -284,10 +284,7 @@
           <p class="step__q">Cuéntanos quién eres</p>
           <div class="fields">
             <label class="field field--full"><span>Nombre y apellido</span><input name="nombre" autocomplete="name" required maxlength="80" placeholder="Como quieres que te reconozcamos"></label>
-            <label class="field"><span>Cédula o documento</span><input name="documento" inputmode="numeric" required maxlength="15"></label>
-            <label class="field"><span>Celular</span><input name="telefono" inputmode="tel" autocomplete="tel" required maxlength="13" placeholder="300 000 0000"></label>
-            <label class="field"><span>Correo <small>(opcional)</small></span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
-            <label class="field"><span>Ciudad o barrio <small>(opcional)</small></span><input name="ciudad" maxlength="60" placeholder="Envigado, Belén, Bogotá…"></label>
+            <label class="field field--full"><span>Celular</span><input name="telefono" inputmode="tel" autocomplete="tel" required maxlength="13" placeholder="300 000 0000"></label>
             <label class="field field--full"><span>Un mensaje para la comunidad <small>(opcional)</small></span><textarea name="mensaje" maxlength="160" rows="2" placeholder="Unas palabras que puedan leer en el muro de gratitud"></textarea></label>
           </div>
           <label class="check"><input type="checkbox" name="publico" checked><span>Quiero que mi nombre aparezca en el muro de gratitud (solo nombre e inicial del apellido).</span></label>
@@ -321,8 +318,7 @@
           <h2 class="section__title section__title--sm">¿Ya participaste? <em>Mira tus números.</em></h2>
         </div>
         <form id="consultaForm" class="consulta__form">
-          <input name="documento" inputmode="numeric" placeholder="Documento" required aria-label="Documento">
-          <input name="telefono" inputmode="tel" placeholder="Celular" required aria-label="Celular">
+          <input name="telefono" inputmode="tel" autocomplete="tel" placeholder="Tu celular" required aria-label="Celular">
           <button class="btn btn--gold" type="submit">Consultar</button>
         </form>
         <div id="consultaRes" class="consulta__res" aria-live="polite"></div>

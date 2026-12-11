@@ -352,7 +352,7 @@
     res.innerHTML = '';
     const r = await fetch('/api/consulta', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ documento: f.documento.value, telefono: f.telefono.value }),
+      body: JSON.stringify({ telefono: f.telefono.value }),
     });
     const data = await r.json();
     if (!r.ok) { res.innerHTML = '<p class="form-error"></p>'; res.firstChild.textContent = data.error; return; }

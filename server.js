@@ -95,7 +95,7 @@ function stats() {
     if (f.estado === 'aprobada') { mapa[f.numero] = '2'; aprobadas++; }
     else if (f.estado === 'pendiente') { mapa[f.numero] = '1'; pendientes++; }
   }
-  const personas = db.prepare(`SELECT COUNT(DISTINCT documento) n FROM compras WHERE estado = 'aprobada'`).get().n;
+  const personas = db.prepare(`SELECT COUNT(DISTINCT telefono) n FROM compras WHERE estado = 'aprobada'`).get().n;
   cacheStats = {
     total: TOTAL,
     precio: PRECIO,
@@ -164,10 +164,10 @@ app.post('/api/participar', limitador(6, 10 * 60 * 1000), (req, res, next) => {
     const b = req.body || {};
     const datos = {
       nombre: limpiar(b.nombre, 80),
-      documento: soloDigitos(b.documento).slice(0, 15),
+      documento: '',
       telefono: soloDigitos(b.telefono).slice(-10),
-      email: limpiar(b.email, 120).toLowerCase(),
-      ciudad: limpiar(b.ciudad, 60),
+      email: '',
+      ciudad: '',
       mensaje: limpiar(b.mensaje, 160),
       cantidad: parseInt(b.cantidad, 10),
       publico: b.publico === 'true' || b.publico === 'on',
@@ -176,9 +176,7 @@ app.post('/api/participar', limitador(6, 10 * 60 * 1000), (req, res, next) => {
 
     const errores = [];
     if (datos.nombre.split(' ').length < 2) errores.push('Escribe tu nombre y apellido.');
-    if (datos.documento.length < 5) errores.push('Revisa tu número de documento.');
     if (!/^3\d{9}$/.test(datos.telefono)) errores.push('Escribe un celular colombiano de 10 dígitos.');
-    if (datos.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.email)) errores.push('Revisa tu correo.');
     if (!Number.isInteger(datos.cantidad) || datos.cantidad < 1 || datos.cantidad > MAX_COMPRA) errores.push(`Puedes tomar entre 1 y ${MAX_COMPRA} boletas.`);
     if (b.acepta !== 'true' && b.acepta !== 'on') errores.push('Necesitamos tu autorización para tratar tus datos.');
     if (!req.file) errores.push('Sube el comprobante de pago (imagen o PDF).');
@@ -226,11 +224,10 @@ app.get('/api/boleta/:codigo', limitador(30, 60 * 1000), (req, res) => {
 });
 
 app.post('/api/consulta', limitador(10, 60 * 1000), (req, res) => {
-  const documento = soloDigitos(req.body?.documento);
   const telefono = soloDigitos(req.body?.telefono).slice(-10);
-  if (!documento || !telefono) return res.status(400).json({ error: 'Escribe tu documento y tu celular.' });
-  const compras = db.prepare('SELECT * FROM compras WHERE documento = ? AND telefono = ? ORDER BY id DESC').all(documento, telefono);
-  if (!compras.length) return res.status(404).json({ error: 'No encontramos boletas con esos datos.' });
+  if (telefono.length < 10) return res.status(400).json({ error: 'Escribe el celular con el que participaste.' });
+  const compras = db.prepare('SELECT * FROM compras WHERE telefono = ? ORDER BY id DESC').all(telefono);
+  if (!compras.length) return res.status(404).json({ error: 'No encontramos boletas con ese celular.' });
   res.json(compras.map(vistaCompra));
 });
 
@@ -282,7 +279,7 @@ app.post('/api/admin/compras/:id/:accion', (req, res) => {
 app.get('/api/admin/exportar.csv', (req, res) => {
   const filas = db.prepare('SELECT * FROM compras ORDER BY id').all();
   const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const cab = ['id', 'codigo', 'estado', 'nombre', 'documento', 'telefono', 'email', 'ciudad', 'cantidad', 'total', 'numeros', 'ref_propio', 'ref_origen', 'mensaje', 'creado', 'revisado'];
+  const cab = ['id', 'codigo', 'estado', 'nombre', 'telefono', 'cantidad', 'total', 'numeros', 'ref_propio', 'ref_origen', 'mensaje', 'creado', 'revisado'];
   const csv = [cab.join(',')].concat(filas.map(c => cab.map(k =>
     esc(k === 'numeros' ? numerosDe(c.id).map(n => String(n).padStart(3, '0')).join(' ') : c[k])).join(','))).join('\n');
   res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="barax-compras.csv"' });

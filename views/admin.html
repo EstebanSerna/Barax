@@ -59,7 +59,7 @@
       <button data-e="rechazada">Rechazadas</button>
       <button data-e="">Todas</button>
     </div>
-    <input type="search" id="q" placeholder="Buscar por nombre, documento, celular o código">
+    <input type="search" id="q" placeholder="Buscar por nombre, celular o código">
   </div>
   <div class="lista" id="lista"></div>
   <div class="visor" id="visor" hidden></div>
@@ -92,7 +92,7 @@
 
         const quien = el('div', 'quien');
         quien.append(el('span', `tag ${c.estado}`, c.estado), el('b', '', c.nombre),
-          el('small', '', `CC ${c.documento} · ${c.telefono}`), el('small', '', [c.email, c.ciudad].filter(Boolean).join(' · ')));
+          el('small', '', `Cel. ${c.telefono}`));
         if (c.mensaje) quien.append(el('p', 'msg', `“${c.mensaje}”`));
 
         const meta = el('div', 'meta');

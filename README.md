@@ -20,7 +20,7 @@ Cada boleta es una luz en la montaña del inicio. Cuando una compra se confirma,
 | **Viralidad** | Cada persona recibe su enlace propio (`/r/CODIGO`), un mensaje listo para WhatsApp y una **historia de Instagram** (1080×1920) generada con sus números. |
 | **Meta en vivo** | Dinero reunido, barra de progreso y el mapa de las 1000 boletas (encendidas, en verificación, disponibles). |
 | **Muro de gratitud** | Nombres en movimiento, mensajes para la comunidad y el ranking de quienes más luz han contagiado con su enlace. |
-| **Mi boleta** | Consulta por documento y celular. |
+| **Mi boleta** | Consulta por celular. |
 | **Panel `/admin`** | Ver comprobantes, aprobar o rechazar (al rechazar, los números se liberan) y exportar a CSV. |
 
 ## Tecnología (mínimos recursos)
