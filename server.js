@@ -295,8 +295,22 @@ app.post('/api/consulta', limitador(10, 60 * 1000), (req, res) => {
   res.json(compras.map(vistaCompra));
 });
 
-// Enlace corto para compartir: /r/ABC123 → /?ref=ABC123
-app.get('/r/:ref', (req, res) => res.redirect(302, `/?ref=${encodeURIComponent(limpiar(req.params.ref, 6).toUpperCase())}#participa`));
+// Enlace para invitar: /r/ABC123 → la página desde el inicio, contando la invitación
+app.get('/r/:ref', (req, res) => res.redirect(302, `/?ref=${encodeURIComponent(limpiar(req.params.ref, 6).toUpperCase())}`));
+
+// Enlace del mensaje de aprobación: /luz/ABC123 → directo al muro de gratitud, con su bienvenida
+app.get('/luz/:ref', (req, res) => res.redirect(302, `/?luz=${encodeURIComponent(limpiar(req.params.ref, 6).toUpperCase())}#gratitud`));
+app.get('/api/luz/:ref', limitador(30, 60 * 1000), (req, res) => {
+  const c = db.prepare(`SELECT * FROM compras WHERE ref_propio = ? AND estado = 'aprobada'`).get(limpiar(req.params.ref, 6).toUpperCase());
+  if (!c) return res.status(404).json({ error: 'No encontramos esa luz.' });
+  res.json({
+    nombre: c.nombre.split(' ')[0],
+    nombrePublico: nombrePublico(c.nombre),
+    publico: Boolean(c.publico),
+    numeros: numerosDe(c.id),
+    ref: c.ref_propio,
+  });
+});
 
 // ───────── administración ─────────
 app.get('/admin', (req, res) => {

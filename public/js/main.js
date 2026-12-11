@@ -19,6 +19,16 @@
     toast._t = setTimeout(() => t.classList.remove('is-on'), 2600);
   }
 
+  // ── A dónde llega cada enlace ──
+  // El enlace de la página siempre abre en el inicio. Solo el enlace del mensaje de aprobación
+  // (/luz/CODIGO) lleva al muro de gratitud, con la bienvenida de esa persona.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const luzRef = (new URLSearchParams(location.search).get('luz') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (!luzRef && location.hash) history.replaceState(null, '', location.pathname + location.search);
+  // Mientras corre la intro la página queda arriba (si viene de /luz, después baja al muro)
+  scrollTo(0, 0);
+  addEventListener('load', () => scrollTo(0, 0));
+
   // ── Intro ──
   window.addEventListener('load', () => {
     setTimeout(() => {
@@ -273,6 +283,7 @@
         el.className = 'pill';
         el.innerHTML = '<i></i><span></span><small></small>';
         el.children[1].textContent = a.nombre;
+        if (Barax.miNombre && a.nombre === Barax.miNombre) el.classList.add('pill--tuya');
         el.children[2].textContent = a.ciudad ? `· ${a.ciudad}` : '';
         return el;
       };
@@ -321,7 +332,7 @@
       }
       conMensaje.forEach((a, i) => {
         const m = document.createElement('figure');
-        m.className = 'mensaje reveal';
+        m.className = 'mensaje reveal' + (Barax.miNombre && a.nombre === Barax.miNombre ? ' mensaje--tuyo' : '');
         m.style.setProperty('--d', (i % 4) * 0.08 + 's');
         m.innerHTML = '<blockquote></blockquote><cite></cite>';
         $('blockquote', m).textContent = a.mensaje;
@@ -380,9 +391,40 @@
     });
   });
 
+  // ── Bienvenida al muro (enlace del mensaje de aprobación) ──
+  async function bienvenida() {
+    if (!luzRef) return;
+    const caja = $('#bienvenida');
+    try {
+      const r = await fetch(`/api/luz/${luzRef}`);
+      if (r.ok) {
+        const d = await r.json();
+        if (d.publico) Barax.miNombre = d.nombrePublico;
+        $('[data-b="nombre"]', caja).textContent = d.nombre;
+        const nums = $('[data-b="nums"]', caja);
+        d.numeros.forEach(n => { const s = document.createElement('span'); s.textContent = pad3(n); nums.appendChild(s); });
+        $('[data-b="txt"]', caja).textContent = d.publico
+          ? 'Tu nombre ya vive en este muro, junto a todas las personas que eligieron estar. Gracias por ser parte.'
+          : 'Elegiste no mostrar tu nombre, pero tu luz ya está en la montaña, junto a todas las personas que eligieron estar.';
+        $('#bienvenidaShare').addEventListener('click', () => window.BaraxHistoria && BaraxHistoria.compartir({ ...d, encendida: true }));
+        caja.hidden = false;
+        loadMuro.huella = null; loadMuro();
+      }
+    } catch (e) { console.warn('bienvenida', e); }
+    // Baja al muro cuando termina la intro
+    const bajar = () => {
+      const g = $('#gratitud');
+      scrollTo({ top: g.getBoundingClientRect().top + scrollY - 20, behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+    if (document.body.classList.contains('is-ready')) bajar();
+    else new MutationObserver((_, o) => { if (document.body.classList.contains('is-ready')) { o.disconnect(); setTimeout(bajar, 250); } })
+      .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
   loadConfig();
   loadStats();
   loadMuro();
+  bienvenida();
   setInterval(() => { if (!document.hidden) loadStats(); }, 20000);
   setInterval(() => { if (!document.hidden) loadMuro(); }, 90000);
 })();

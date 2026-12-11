@@ -197,7 +197,7 @@
     function mensajeAprobada(c) {
       const primer = c.nombre.split(' ')[0];
       const susNums = c.numeros.map(pad).join(', ');
-      return `Hola, ${primer} ✨ Ya verificamos tu pago. ${c.numeros.length === 1 ? 'Tu número es el' : 'Tus números son'} ${susNums} y tu luz ya está encendida en la montaña de la tribu Baráx.\n\nGracias por estar. Si quieres que alguien más encienda otra luz, comparte tu enlace: ${location.origin}/r/${c.ref_propio}`;
+      return `Hola, ${primer} ✨ Ya verificamos tu pago. ${c.numeros.length === 1 ? 'Tu número es el' : 'Tus números son'} ${susNums} y tu luz ya está encendida en la montaña de la tribu Baráx.\n\nYa eres parte de esta visión. Mira tu nombre junto a quienes eligieron estar:\n${location.origin}/luz/${c.ref_propio}\n\nY si quieres que alguien más encienda otra luz, comparte este enlace:\n${location.origin}/r/${c.ref_propio}`;
     }
 
     // Ventana que aparece justo después de aprobar, con el mensaje listo para WhatsApp
