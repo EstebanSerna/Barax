@@ -61,6 +61,15 @@
     .persona.pide { margin: 0 -12px; padding: 14px 12px; border-radius: 12px; background: rgba(255,200,97,.07); border-top-color: transparent; }
     .persona.pide b::after { content: ' · pide acceso'; color: var(--gold); font-weight: 600; font-size: .8rem; }
     .aviso { color: var(--gold); font-size: .9rem; }
+    .listo { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(7,6,15,.88); backdrop-filter: blur(6px); }
+    .listo[hidden] { display: none; }
+    .listo__caja { width: min(420px, 100%); padding: 30px 24px; border-radius: 24px; text-align: center; background: var(--n2); border: 1px solid rgba(255,200,97,.3); box-shadow: 0 0 80px -20px rgba(255,200,97,.4); }
+    .listo__caja h3 { font-family: Fraunces, serif; font-weight: 400; font-size: 1.7rem; margin: 6px 0 8px; }
+    .listo__caja h3 em { color: var(--gold); }
+    .listo__caja > p { color: var(--dim); font-size: .92rem; margin-bottom: 16px; }
+    .listo__msg { text-align: left; white-space: pre-line; padding: 14px; border-radius: 14px; background: var(--n); border: 1px solid var(--line); color: var(--dim); font-size: .88rem; margin-bottom: 18px; max-height: 32vh; overflow: auto; }
+    .listo__wa { display: block; padding: 15px; border-radius: 999px; background: #25d366; color: #052e14; font-weight: 700; text-decoration: none; margin-bottom: 10px; }
+    .listo__luz { font-size: 2.4rem; filter: drop-shadow(0 0 18px rgba(255,200,97,.8)); }
     @media (max-width: 600px) { body { padding: 18px 14px; } h1 { font-size: 1.8rem; } .tabs { display: flex; flex-wrap: wrap; gap: 6px; } }
   </style>
 </head>
@@ -99,6 +108,17 @@
   </div>
   <div class="lista" id="lista"></div>
   <div class="visor" id="visor" hidden></div>
+
+  <div class="listo" id="listo" hidden role="dialog" aria-modal="true">
+    <div class="listo__caja">
+      <div class="listo__luz">✦</div>
+      <h3 id="listoTitulo"></h3>
+      <p id="listoSub"></p>
+      <div class="listo__msg" id="listoMsg"></div>
+      <a class="listo__wa" id="listoWa" target="_blank" rel="noopener">Enviar mensaje por WhatsApp</a>
+      <button class="btn" type="button" id="listoCerrar">Ahora no</button>
+    </div>
+  </div>
 
   <script>
     const $ = s => document.querySelector(s);
@@ -157,11 +177,8 @@
           acc.append(n);
         }
         const wa = el('a', 'btn', 'WhatsApp');
-        const primer = c.nombre.split(' ')[0];
-        const susNums = c.numeros.map(pad).join(', ');
-        const textoWa = c.estado === 'aprobada'
-          ? `Hola, ${primer} ✨ Ya verificamos tu pago. ${c.numeros.length === 1 ? 'Tu número es el' : 'Tus números son'} ${susNums} y tu luz ya está encendida en la montaña de la tribu Baráx.\n\nGracias por estar. Si quieres que alguien más encienda otra luz, comparte tu enlace: ${location.origin}/r/${c.ref_propio}`
-          : `Hola, ${primer}. Te escribimos de la tribu Baráx por tu boleta (código ${c.codigo}).`;
+        const textoWa = c.estado === 'aprobada' ? mensajeAprobada(c)
+          : `Hola, ${c.nombre.split(' ')[0]}. Te escribimos de la tribu Baráx por tu boleta (código ${c.codigo}).`;
         if (c.estado === 'aprobada') wa.textContent = 'Avisarle por WhatsApp';
         wa.href = `https://wa.me/57${c.telefono}?text=${encodeURIComponent(textoWa)}`; wa.target = '_blank'; wa.rel = 'noopener';
         acc.append(wa);
@@ -170,6 +187,25 @@
         lista.append(f);
       }
     }
+
+    function mensajeAprobada(c) {
+      const primer = c.nombre.split(' ')[0];
+      const susNums = c.numeros.map(pad).join(', ');
+      return `Hola, ${primer} ✨ Ya verificamos tu pago. ${c.numeros.length === 1 ? 'Tu número es el' : 'Tus números son'} ${susNums} y tu luz ya está encendida en la montaña de la tribu Baráx.\n\nGracias por estar. Si quieres que alguien más encienda otra luz, comparte tu enlace: ${location.origin}/r/${c.ref_propio}`;
+    }
+
+    // Ventana que aparece justo después de aprobar, con el mensaje listo para WhatsApp
+    function mostrarListo(titulo, sub, telefono, texto) {
+      $('#listoTitulo').innerHTML = titulo;
+      $('#listoSub').textContent = sub;
+      $('#listoMsg').textContent = texto;
+      $('#listoWa').href = `https://wa.me/57${telefono}?text=${encodeURIComponent(texto)}`;
+      $('#listo').hidden = false;
+    }
+    const cerrarListo = () => { $('#listo').hidden = true; };
+    $('#listoCerrar').onclick = cerrarListo;
+    $('#listoWa').addEventListener('click', () => setTimeout(cerrarListo, 300));
+    $('#listo').onclick = e => { if (e.target.id === 'listo') cerrarListo(); };
 
     async function accion(id, tipo, c) {
       let nota = '';
@@ -184,7 +220,10 @@
       }
       const r = await api(`/api/admin/compras/${id}/${tipo}`, { method: 'POST', body: JSON.stringify({ nota }) });
       if (!r.ok) alert((await r.json()).error);
-      else if (tipo === 'aprobar') alert('Luz encendida ✨\n\nAhora puedes avisarle desde "Aprobadas" con el botón "Avisarle por WhatsApp".');
+      else if (tipo === 'aprobar') {
+        const fila = ultimas.find(x => x.id === id);
+        mostrarListo('Luz <em>encendida</em>', `Avísale a ${fila.nombre.split(' ')[0]} que su pago quedó verificado:`, fila.telefono, mensajeAprobada(fila));
+      }
       cargar();
     }
 
@@ -237,6 +276,8 @@
             if (!confirm(`¿Darle acceso a ${p.nombre}? Podrá ver los comprobantes y aprobar pagos.`)) return;
             await api(`/api/admin/equipo/${p.id}/aprobar`, { method: 'POST', body: '{}' });
             aviso(`${p.nombre} ya puede entrar con su usuario "${p.usuario}".`);
+            if (p.telefono) mostrarListo('Acceso <em>aprobado</em>', `Avísale a ${p.nombre.split(' ')[0]} que ya puede entrar:`, p.telefono,
+              `Hola, ${p.nombre.split(' ')[0]} ✨ Ya tienes acceso al panel de la tribu Baráx. Entra en ${location.origin}/admin con tu usuario "${p.usuario}" y tu clave.\n\nGracias por ayudarnos a encender las luces.`);
             cargarEquipo();
           };
           const no = el('button', 'btn no', 'Rechazar');
