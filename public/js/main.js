@@ -365,6 +365,17 @@
       if (c.numeros.length) c.numeros.forEach(n => { const t = document.createElement('span'); t.className = 'num-tag'; t.textContent = pad3(n); nums.appendChild(t); });
       else nums.textContent = 'Los números de esta compra se liberaron.';
       box.lastChild.textContent = `Código ${c.codigo}`;
+      // Luz encendida: se puede compartir como reconocimiento, con su enlace para que alguien más se sume
+      if (c.estado === 'aprobada' && c.numeros.length && window.BaraxHistoria) {
+        const datos = { ...c, encendida: true };
+        datos.historia = BaraxHistoria.generar(datos);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn--gold resultado__share';
+        btn.textContent = 'Compartir mi luz encendida';
+        btn.addEventListener('click', () => BaraxHistoria.compartir(datos));
+        box.appendChild(btn);
+      }
       res.appendChild(box);
     });
   });

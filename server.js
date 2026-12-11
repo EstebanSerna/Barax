@@ -3,7 +3,7 @@ const multer = require('multer');
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const { db, crearCompra, numerosDe, UPLOADS_DIR } = require('./src/db');
+const { db, crearCompra, numerosDe, UPLOADS_DIR, DATA_DIR } = require('./src/db');
 
 const CONFIG_PATH = path.join(__dirname, 'config', 'rifa.json');
 const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
@@ -58,16 +58,74 @@ function limitador(maximo, ventanaMs) {
   };
 }
 
-function soloAdmin(req, res, next) {
-  const [tipo, valor] = (req.headers.authorization || '').split(' ');
-  if (ADMIN_PASSWORD && tipo === 'Basic' && valor) {
-    const [u, ...p] = Buffer.from(valor, 'base64').toString().split(':');
-    const a = Buffer.from(`${u}:${p.join(':')}`);
-    const b = Buffer.from(`${ADMIN_USER}:${ADMIN_PASSWORD}`);
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) return next();
+// ───────── acceso al panel ─────────
+// La dueña o dueño entra con ADMIN_USER / ADMIN_PASSWORD (Railway) y puede crear
+// cuentas para las personas de la tribu que verifican pagos. Cada quien entra con su clave.
+const SECRETO = (() => {
+  const f = path.join(DATA_DIR, '.secreto-sesiones');
+  try { return fs.readFileSync(f); } catch {
+    const s = crypto.randomBytes(32);
+    fs.writeFileSync(f, s, { mode: 0o600 });
+    return s;
   }
-  res.set('WWW-Authenticate', 'Basic realm="Barax admin", charset="UTF-8"');
-  res.status(401).send('Acceso restringido');
+})();
+const DURACION_SESION = 12 * 60 * 60 * 1000;
+
+function hashClave(clave) {
+  const sal = crypto.randomBytes(16).toString('hex');
+  return `${sal}:${crypto.scryptSync(clave, sal, 32).toString('hex')}`;
+}
+function claveCorrecta(clave, guardada) {
+  const [sal, hash] = String(guardada).split(':');
+  if (!sal || !hash) return false;
+  const a = crypto.scryptSync(String(clave), sal, 32), b = Buffer.from(hash, 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+function iguales(a, b) {
+  const x = crypto.createHash('sha256').update(String(a)).digest(), y = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(x, y) && String(a) === String(b);
+}
+
+// La firma incluye la clave guardada: si se cambia la clave o se desactiva la cuenta, la sesión muere.
+function firma(id, vence, sello) {
+  return crypto.createHmac('sha256', SECRETO).update(`${id}.${vence}.${sello}`).digest('base64url');
+}
+function selloDe(id) {
+  if (id === 0) return ADMIN_PASSWORD ? crypto.createHash('sha256').update(ADMIN_PASSWORD).digest('hex') : null;
+  const u = db.prepare('SELECT clave FROM usuarios WHERE id = ? AND activo = 1').get(id);
+  return u ? u.clave : null;
+}
+function crearSesion(res, req, id) {
+  const vence = Date.now() + DURACION_SESION;
+  const valor = `${id}.${vence}.${firma(id, vence, selloDe(id))}`;
+  res.cookie('bx_sesion', valor, { httpOnly: true, sameSite: 'strict', secure: req.secure, maxAge: DURACION_SESION, path: '/' });
+}
+function sesion(req) {
+  const m = /(?:^|;\s*)bx_sesion=([^;]+)/.exec(req.headers.cookie || '');
+  if (!m) return null;
+  const [id, vence, f] = decodeURIComponent(m[1]).split('.');
+  const uid = Number(id), exp = Number(vence);
+  if (!Number.isInteger(uid) || !(exp > Date.now()) || !f) return null;
+  const sello = selloDe(uid);
+  if (!sello) return null;
+  const esperada = firma(uid, exp, sello);
+  if (f.length !== esperada.length || !crypto.timingSafeEqual(Buffer.from(f), Buffer.from(esperada))) return null;
+  if (uid === 0) return { id: 0, nombre: 'Administración', usuario: ADMIN_USER, rol: 'admin' };
+  const u = db.prepare('SELECT id, nombre, usuario FROM usuarios WHERE id = ?').get(uid);
+  return { ...u, rol: 'verificador' };
+}
+
+function soloAdmin(req, res, next) {
+  const u = sesion(req);
+  if (!u) return res.status(401).json({ error: 'Tu sesión terminó. Vuelve a entrar.' });
+  // Protección extra: las acciones solo se aceptan desde el propio panel
+  if (!['GET', 'HEAD'].includes(req.method) && req.get('x-barax') !== 'panel') return res.status(403).json({ error: 'Acción no permitida.' });
+  req.usuario = u;
+  next();
+}
+function soloDueno(req, res, next) {
+  if (req.usuario?.rol !== 'admin') return res.status(403).json({ error: 'Solo la administración puede hacer esto.' });
+  next();
 }
 
 // ───────── subida de comprobantes ─────────
@@ -235,8 +293,69 @@ app.post('/api/consulta', limitador(10, 60 * 1000), (req, res) => {
 app.get('/r/:ref', (req, res) => res.redirect(302, `/?ref=${encodeURIComponent(limpiar(req.params.ref, 6).toUpperCase())}#participa`));
 
 // ───────── administración ─────────
-app.get('/admin', soloAdmin, (req, res) => res.sendFile(path.join(__dirname, 'views', 'admin.html')));
+app.get('/admin', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'views', sesion(req) ? 'admin.html' : 'entrar.html'));
+});
+
+app.post('/api/entrar', limitador(8, 15 * 60 * 1000), (req, res) => {
+  const usuario = limpiar(req.body?.usuario, 40).toLowerCase();
+  const clave = String(req.body?.clave || '').slice(0, 200);
+  if (ADMIN_PASSWORD && iguales(usuario, ADMIN_USER.toLowerCase()) && iguales(clave, ADMIN_PASSWORD)) {
+    crearSesion(res, req, 0);
+    return res.json({ ok: true });
+  }
+  const u = db.prepare('SELECT * FROM usuarios WHERE usuario = ? AND activo = 1').get(usuario);
+  if (u && claveCorrecta(clave, u.clave)) {
+    crearSesion(res, req, u.id);
+    return res.json({ ok: true });
+  }
+  res.status(401).json({ error: 'Usuario o clave incorrectos.' });
+});
+
+app.post('/api/salir', (req, res) => {
+  res.clearCookie('bx_sesion', { path: '/' });
+  res.json({ ok: true });
+});
+
 app.use('/api/admin', soloAdmin);
+
+app.get('/api/admin/yo', (req, res) => res.json(req.usuario));
+
+// ── Equipo de verificación (solo administración) ──
+app.get('/api/admin/equipo', soloDueno, (req, res) => {
+  const filas = db.prepare(`
+    SELECT u.id, u.nombre, u.usuario, u.activo, u.creado,
+      (SELECT COUNT(*) FROM compras c WHERE c.revisado_por = u.nombre) revisadas
+    FROM usuarios u ORDER BY u.activo DESC, u.nombre`).all();
+  res.json(filas);
+});
+
+app.post('/api/admin/equipo', soloDueno, (req, res) => {
+  const nombre = limpiar(req.body?.nombre, 60);
+  const usuario = limpiar(req.body?.usuario, 40).toLowerCase();
+  const clave = String(req.body?.clave || '');
+  if (nombre.length < 2) return res.status(400).json({ error: 'Escribe el nombre de la persona.' });
+  if (!/^[a-z0-9._-]{3,40}$/.test(usuario)) return res.status(400).json({ error: 'El usuario debe tener 3 o más letras o números, sin espacios.' });
+  if (usuario === ADMIN_USER.toLowerCase()) return res.status(400).json({ error: 'Ese usuario está reservado.' });
+  if (clave.length < 8) return res.status(400).json({ error: 'La clave debe tener mínimo 8 caracteres.' });
+  if (db.prepare('SELECT 1 FROM usuarios WHERE usuario = ?').get(usuario)) return res.status(409).json({ error: 'Ese usuario ya existe.' });
+  db.prepare('INSERT INTO usuarios (nombre, usuario, clave) VALUES (?, ?, ?)').run(nombre, usuario, hashClave(clave));
+  res.status(201).json({ ok: true });
+});
+
+app.post('/api/admin/equipo/:id/:accion', soloDueno, (req, res) => {
+  const u = db.prepare('SELECT * FROM usuarios WHERE id = ?').get(Number(req.params.id));
+  if (!u) return res.status(404).json({ error: 'No existe' });
+  if (req.params.accion === 'desactivar') db.prepare('UPDATE usuarios SET activo = 0 WHERE id = ?').run(u.id);
+  else if (req.params.accion === 'activar') db.prepare('UPDATE usuarios SET activo = 1 WHERE id = ?').run(u.id);
+  else if (req.params.accion === 'clave') {
+    const clave = String(req.body?.clave || '');
+    if (clave.length < 8) return res.status(400).json({ error: 'La clave debe tener mínimo 8 caracteres.' });
+    db.prepare('UPDATE usuarios SET clave = ? WHERE id = ?').run(hashClave(clave), u.id);
+  } else return res.status(400).json({ error: 'Acción no válida' });
+  res.json({ ok: true });
+});
 
 app.get('/api/admin/compras', (req, res) => {
   const estado = ['pendiente', 'aprobada', 'rechazada'].includes(req.query.estado) ? req.query.estado : null;
@@ -263,10 +382,10 @@ app.post('/api/admin/compras/:id/:accion', (req, res) => {
   if (req.params.accion === 'aprobar') {
     if (c.estado === 'rechazada') return res.status(409).json({ error: 'Esta compra fue rechazada y sus números se liberaron. Pide a la persona registrarse de nuevo.' });
     if (c.estado === 'aprobada') return res.json({ ok: true });
-    db.prepare(`UPDATE compras SET estado = 'aprobada', nota_admin = ?, revisado = datetime('now') WHERE id = ?`).run(nota, c.id);
+    db.prepare(`UPDATE compras SET estado = 'aprobada', nota_admin = ?, revisado = datetime('now'), revisado_por = ? WHERE id = ?`).run(nota, req.usuario.nombre, c.id);
   } else if (req.params.accion === 'rechazar') {
     db.exec('BEGIN');
-    db.prepare(`UPDATE compras SET estado = 'rechazada', nota_admin = ?, revisado = datetime('now') WHERE id = ?`).run(nota, c.id);
+    db.prepare(`UPDATE compras SET estado = 'rechazada', nota_admin = ?, revisado = datetime('now'), revisado_por = ? WHERE id = ?`).run(nota, req.usuario.nombre, c.id);
     db.prepare('DELETE FROM boletas WHERE compra_id = ?').run(c.id);
     db.exec('COMMIT');
   } else {
@@ -279,7 +398,7 @@ app.post('/api/admin/compras/:id/:accion', (req, res) => {
 app.get('/api/admin/exportar.csv', (req, res) => {
   const filas = db.prepare('SELECT * FROM compras ORDER BY id').all();
   const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const cab = ['id', 'codigo', 'estado', 'nombre', 'telefono', 'cantidad', 'total', 'numeros', 'ref_propio', 'ref_origen', 'mensaje', 'creado', 'revisado'];
+  const cab = ['id', 'codigo', 'estado', 'nombre', 'telefono', 'cantidad', 'total', 'numeros', 'ref_propio', 'ref_origen', 'mensaje', 'creado', 'revisado', 'revisado_por'];
   const csv = [cab.join(',')].concat(filas.map(c => cab.map(k =>
     esc(k === 'numeros' ? numerosDe(c.id).map(n => String(n).padStart(3, '0')).join(' ') : c[k])).join(','))).join('\n');
   res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="barax-compras.csv"' });

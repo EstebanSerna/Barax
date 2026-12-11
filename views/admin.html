@@ -44,13 +44,47 @@
     .visor img, .visor iframe { max-width: 100%; max-height: 90vh; border-radius: 12px; background: #fff; }
     .visor iframe { width: min(900px, 100%); height: 90vh; }
     .msg { color: var(--dim); font-style: italic; font-size: .9rem; }
+    .acciones { flex-wrap: wrap; }
+    .yo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--dim); }
+    .yo b { color: var(--ink); }
+    .por { color: var(--gold) !important; }
+    .equipo { margin: 0 0 28px; padding: 22px; border-radius: 18px; background: var(--n2); border: 1px solid rgba(255,200,97,.2); }
+    .equipo[hidden] { display: none; }
+    .equipo h2 { font-family: Fraunces, serif; font-weight: 400; font-size: 1.5rem; margin-bottom: 4px; }
+    .equipo > p { color: var(--dim); font-size: .9rem; margin-bottom: 16px; }
+    .equipo form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .equipo input { flex: 1 1 170px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--n); color: var(--ink); font: inherit; font-size: 16px; }
+    .persona { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .persona span { flex: 1 1 200px; }
+    .persona small { color: var(--mute); display: block; }
+    .persona.off { opacity: .5; }
+    .aviso { color: var(--gold); font-size: .9rem; }
+    @media (max-width: 600px) { body { padding: 18px 14px; } h1 { font-size: 1.8rem; } .tabs { display: flex; flex-wrap: wrap; gap: 6px; } }
   </style>
 </head>
 <body>
   <div class="top">
     <h1>Panel <em>Baráx</em></h1>
-    <a class="btn" href="/api/admin/exportar.csv">Descargar CSV</a>
+    <div class="yo">
+      <span>Hola, <b id="yoNombre"></b></span>
+      <button class="btn" id="btnEquipo" type="button" hidden>Equipo</button>
+      <a class="btn" href="/api/admin/exportar.csv">Descargar CSV</a>
+      <button class="btn" id="salir" type="button">Salir</button>
+    </div>
   </div>
+
+  <section class="equipo" id="equipo" hidden>
+    <h2>Equipo de verificación</h2>
+    <p>Crea una cuenta para cada persona de la tribu que va a revisar los pagos. Cada quien entra en <b>/admin</b> con su usuario y su clave, y en cada compra queda registrado quién la aprobó.</p>
+    <form id="nuevo">
+      <input name="nombre" placeholder="Nombre (ej. Maritza)" required maxlength="60">
+      <input name="usuario" placeholder="Usuario (ej. maritza)" required maxlength="40" autocapitalize="none" spellcheck="false">
+      <input name="clave" placeholder="Clave (mínimo 8)" required minlength="8" autocomplete="new-password">
+      <button class="btn ok" type="submit">Crear cuenta</button>
+    </form>
+    <p class="aviso" id="equipoAviso"></p>
+    <div id="personas"></div>
+  </section>
   <div class="kpis" id="kpis"></div>
   <div class="bar">
     <div class="tabs" id="tabs">
@@ -70,10 +104,17 @@
     const pad = n => String(n).padStart(3, '0');
     let estado = 'pendiente', q = '', ultimas = [];
 
+    // Toda llamada al panel lleva la marca del panel; si la sesión terminó, vuelve a la entrada
+    async function api(url, opts = {}) {
+      const r = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Barax': 'panel', ...(opts.headers || {}) } });
+      if (r.status === 401) { location.reload(); throw new Error('sesión'); }
+      return r;
+    }
+
     function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
     async function cargar() {
-      const r = await fetch(`/api/admin/compras?estado=${estado}&q=${encodeURIComponent(q)}`);
+      const r = await api(`/api/admin/compras?estado=${estado}&q=${encodeURIComponent(q)}`);
       const { compras, stats: s } = await r.json();
       ultimas = compras;
       $('#kpis').innerHTML = '';
@@ -98,6 +139,7 @@
         const meta = el('div', 'meta');
         meta.append(el('b', '', `${c.cantidad} ${c.cantidad === 1 ? 'boleta' : 'boletas'} · ${money(c.total)}`), el('small', '', `Código ${c.codigo}`),
           el('small', '', `${c.creado} UTC`), el('small', '', c.ref_origen ? `Invitado por ${c.ref_origen}` : ''));
+        if (c.revisado_por) meta.append(el('small', 'por', `${c.estado === 'aprobada' ? 'Aprobada' : 'Revisada'} por ${c.revisado_por}`));
 
         const nums = el('div', 'nums');
         c.numeros.forEach(n => nums.append(el('span', '', pad(n))));
@@ -113,7 +155,13 @@
           acc.append(n);
         }
         const wa = el('a', 'btn', 'WhatsApp');
-        wa.href = `https://wa.me/57${c.telefono}`; wa.target = '_blank';
+        const primer = c.nombre.split(' ')[0];
+        const susNums = c.numeros.map(pad).join(', ');
+        const textoWa = c.estado === 'aprobada'
+          ? `Hola, ${primer} ✨ Ya verificamos tu pago. ${c.numeros.length === 1 ? 'Tu número es el' : 'Tus números son'} ${susNums} y tu luz ya está encendida en la montaña de la tribu Baráx.\n\nGracias por estar. Si quieres que alguien más encienda otra luz, comparte tu enlace: ${location.origin}/r/${c.ref_propio}`
+          : `Hola, ${primer}. Te escribimos de la tribu Baráx por tu boleta (código ${c.codigo}).`;
+        if (c.estado === 'aprobada') wa.textContent = 'Avisarle por WhatsApp';
+        wa.href = `https://wa.me/57${c.telefono}?text=${encodeURIComponent(textoWa)}`; wa.target = '_blank'; wa.rel = 'noopener';
         acc.append(wa);
 
         f.append(th, quien, meta, nums, acc);
@@ -132,8 +180,9 @@
         nota = prompt(`¿Rechazar la compra de ${c.nombre}? Sus números quedarán libres.\nMotivo (opcional):`);
         if (nota === null) return;
       }
-      const r = await fetch(`/api/admin/compras/${id}/${tipo}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nota }) });
+      const r = await api(`/api/admin/compras/${id}/${tipo}`, { method: 'POST', body: JSON.stringify({ nota }) });
       if (!r.ok) alert((await r.json()).error);
+      else if (tipo === 'aprobar') alert('Luz encendida ✨\n\nAhora puedes avisarle desde "Aprobadas" con el botón "Avisarle por WhatsApp".');
       cargar();
     }
 
@@ -154,6 +203,50 @@
       estado = b.dataset.e; cargar();
     };
     let t; $('#q').oninput = e => { clearTimeout(t); t = setTimeout(() => { q = e.target.value; cargar(); }, 300); };
+    // ── Sesión y equipo ──
+    $('#salir').onclick = async () => { await fetch('/api/salir', { method: 'POST' }); location.reload(); };
+    (async () => {
+      const yo = await (await api('/api/admin/yo')).json();
+      $('#yoNombre').textContent = yo.nombre;
+      if (yo.rol === 'admin') {
+        $('#btnEquipo').hidden = false;
+        $('#btnEquipo').onclick = () => { $('#equipo').hidden = !$('#equipo').hidden; if (!$('#equipo').hidden) cargarEquipo(); };
+      }
+    })();
+
+    async function cargarEquipo() {
+      const gente = await (await api('/api/admin/equipo')).json();
+      const cont = $('#personas'); cont.innerHTML = '';
+      if (!gente.length) cont.append(el('p', 'msg', 'Todavía no hay nadie. Crea la primera cuenta arriba.'));
+      gente.forEach(p => {
+        const fila = el('div', 'persona' + (p.activo ? '' : ' off'));
+        const info = el('span'); info.append(el('b', '', p.nombre), el('small', '', `Usuario: ${p.usuario} · ${p.revisadas} revisadas${p.activo ? '' : ' · desactivada'}`));
+        const clave = el('button', 'btn', 'Cambiar clave');
+        clave.onclick = async () => {
+          const nueva = prompt(`Nueva clave para ${p.nombre} (mínimo 8 caracteres):`); if (!nueva) return;
+          const r = await api(`/api/admin/equipo/${p.id}/clave`, { method: 'POST', body: JSON.stringify({ clave: nueva }) });
+          aviso(r.ok ? `Listo. La nueva clave de ${p.nombre} ya funciona.` : (await r.json()).error);
+        };
+        const act = el('button', 'btn no', p.activo ? 'Desactivar' : 'Activar');
+        act.onclick = async () => {
+          if (p.activo && !confirm(`¿Quitarle el acceso a ${p.nombre}? Su sesión se cierra de inmediato.`)) return;
+          await api(`/api/admin/equipo/${p.id}/${p.activo ? 'desactivar' : 'activar'}`, { method: 'POST', body: '{}' });
+          cargarEquipo();
+        };
+        fila.append(info, clave, act); cont.append(fila);
+      });
+    }
+    const aviso = t => { $('#equipoAviso').textContent = t; };
+    $('#nuevo').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target;
+      const datos = { nombre: f.nombre.value.trim(), usuario: f.usuario.value.trim(), clave: f.clave.value };
+      const r = await api('/api/admin/equipo', { method: 'POST', body: JSON.stringify(datos) });
+      if (!r.ok) return aviso((await r.json()).error);
+      aviso(`Cuenta creada. Envíale a ${datos.nombre}: entra a ${location.origin}/admin con usuario "${datos.usuario.toLowerCase()}" y la clave que le pusiste.`);
+      f.reset(); cargarEquipo();
+    };
+
     cargar();
     setInterval(cargar, 60000);
   </script>

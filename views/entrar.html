@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Baráx · Entrar</title>
+  <link rel="icon" href="/img/favicon-48.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --n:#07060f; --n2:#0f0d20; --ink:#f4ecdf; --dim:#b9b0c9; --mute:#7a7290; --gold:#ffc861; --rose:#ff5f7e; --line:rgba(244,236,223,.12); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100svh; display: grid; place-items: center; padding: 24px; color: var(--ink); font: 16px/1.5 Manrope, system-ui, sans-serif;
+      background: radial-gradient(60% 50% at 50% 30%, rgba(255,176,59,.14), transparent 70%), var(--n); }
+    form { width: min(380px, 100%); text-align: center; }
+    img { width: 84px; filter: drop-shadow(0 0 30px rgba(255,110,40,.5)); }
+    .eyebrow { margin: 18px 0 6px; color: var(--gold); font-size: .78rem; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; }
+    h1 { font-family: Fraunces, serif; font-weight: 300; font-size: 2.2rem; line-height: 1.1; margin-bottom: 10px; }
+    h1 em { color: var(--gold); }
+    p.sub { color: var(--dim); font-size: .95rem; margin-bottom: 28px; }
+    label { display: block; text-align: left; margin-bottom: 14px; }
+    label span { display: block; font-size: .82rem; font-weight: 600; color: var(--dim); margin-bottom: 6px; }
+    input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--n2); color: var(--ink); font: inherit; font-size: 16px; }
+    input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(255,200,97,.12); }
+    button { width: 100%; margin-top: 10px; padding: 15px; border: 0; border-radius: 999px; background: linear-gradient(120deg, #ffd88a, #ffb03b); color: #1a1205; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    .error { min-height: 1.5em; margin-top: 14px; color: var(--rose); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <form id="f">
+    <img src="/img/barax-simbolo.png" alt="Baráx">
+    <p class="eyebrow">Tribu Baráx</p>
+    <h1>Aquí se <em>encienden</em> las luces</h1>
+    <p class="sub">Entrada para quienes verifican los pagos.</p>
+    <label><span>Usuario</span><input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label><span>Clave</span><input name="clave" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Entrar</button>
+    <p class="error" id="err" role="alert"></p>
+  </form>
+  <script>
+    const f = document.getElementById('f');
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const b = f.querySelector('button'); b.disabled = true;
+      document.getElementById('err').textContent = '';
+      try {
+        const r = await fetch('/api/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario: f.usuario.value.trim(), clave: f.clave.value }) });
+        if (r.ok) return location.reload();
+        const d = await r.json().catch(() => ({}));
+        document.getElementById('err').textContent = r.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : (d.error || 'No pudimos entrar.');
+      } catch { document.getElementById('err').textContent = 'Sin conexión. Intenta de nuevo.'; }
+      b.disabled = false;
+    });
+  </script>
+</body>
+</html>

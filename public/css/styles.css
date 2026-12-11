@@ -488,6 +488,8 @@ input.qty__n::-webkit-outer-spin-button, input.qty__n::-webkit-inner-spin-button
 .share__title { font-family: var(--serif); font-size: 1.7rem; font-weight: 400; }
 .share__sub { color: var(--ink-dim); font-size: .92rem; margin: 4px 0 20px; }
 .share__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.share__tip { margin: 16px auto 0; max-width: 460px; color: var(--ink-mute); font-size: .82rem; line-height: 1.5; }
+.resultado__share { margin-top: 12px; }
 
 /* ── Toast ── */
 .toast { position: fixed; left: 50%; bottom: 28px; z-index: 99; translate: -50% calc(100% + 60px); visibility: hidden; padding: 14px 24px; border-radius: 999px; background: var(--ink); color: var(--night); font-weight: 700; font-size: .9rem; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); transition: translate .6s var(--ease); }

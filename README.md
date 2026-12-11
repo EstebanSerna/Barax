@@ -21,7 +21,8 @@ Cada boleta es una luz en la montaña del inicio. Cuando una compra se confirma,
 | **Meta en vivo** | Dinero reunido, barra de progreso y el mapa de las 1000 boletas (encendidas, en verificación, disponibles). |
 | **Muro de gratitud** | Nombres en movimiento, mensajes para la comunidad y el ranking de quienes más luz han contagiado con su enlace. |
 | **Mi boleta** | Consulta por celular. |
-| **Panel `/admin`** | Ver comprobantes, aprobar o rechazar (al rechazar, los números se liberan) y exportar a CSV. |
+| **Panel `/admin`** | Entrada con usuario y clave. Ver comprobantes, aprobar o rechazar (al rechazar, los números se liberan), avisar por WhatsApp y exportar a CSV. La administración crea cuentas para el equipo de verificación y cada compra registra quién la revisó. |
+| **Compartir** | Al subir el comprobante, y luego en *Mi boleta* cuando la luz se enciende, la persona comparte una historia (Instagram / WhatsApp) con su enlace para que alguien más se sume. |
 
 ## Tecnología (mínimos recursos)
 
@@ -35,7 +36,8 @@ barax/
 ├── server.js            → servidor y API
 ├── src/db.js            → base de datos y asignación aleatoria
 ├── config/rifa.json     → ✏️  TODOS los textos y datos editables
-├── views/admin.html     → panel de administración (protegido)
+├── views/admin.html     → panel de administración (requiere sesión)
+├── views/entrar.html    → entrada al panel
 ├── public/
 │   ├── index.html       → la landing
 │   ├── css/styles.css
@@ -85,7 +87,7 @@ Los datos se guardan en la carpeta `data/`, que no se sube a Git.
 ## Cómo se maneja el día a día
 
 1. Una persona transfiere, sube el comprobante y recibe sus números. Quedan **reservados** y "en verificación".
-2. Desde `/admin`, alguien del equipo revisa el comprobante contra la cuenta y **aprueba**. La luz se enciende en la montaña y en el mapa.
+2. Desde `/admin`, alguien del equipo (con su propia cuenta, creada en **Equipo**) revisa el comprobante contra la cuenta y **aprueba**. La luz se enciende en la montaña y en el mapa.
 3. Si el pago no aparece, se **rechaza**: los números quedan libres para alguien más. El botón de WhatsApp en el panel permite escribirle a la persona antes.
 4. Al final, **Descargar CSV** da el listado completo para el sorteo.
 

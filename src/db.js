@@ -43,7 +43,19 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_compras_estado ON compras(estado);
   CREATE INDEX IF NOT EXISTS idx_compras_doc ON compras(documento);
   CREATE INDEX IF NOT EXISTS idx_compras_ref ON compras(ref_origen);
+
+  -- Personas de la tribu que pueden entrar al panel a verificar pagos
+  CREATE TABLE IF NOT EXISTS usuarios (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre   TEXT NOT NULL,
+    usuario  TEXT NOT NULL UNIQUE,
+    clave    TEXT NOT NULL,
+    activo   INTEGER NOT NULL DEFAULT 1,
+    creado   TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);
+// Quién aprobó o rechazó cada compra
+try { db.exec('ALTER TABLE compras ADD COLUMN revisado_por TEXT'); } catch { /* ya existe */ }
 
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function codigoAleatorio(largo) {

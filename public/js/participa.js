@@ -199,6 +199,9 @@
     const causa = B().config?.comunidad?.causaCorta || 'la cancha de los niños de una comunidad de Medellín';
     const texto = `Acabo de encender ${data.numeros.length === 1 ? 'una luz' : data.numeros.length + ' luces'} para ${causa} con la tribu Baráx ⚽✨ (${data.numeros.length === 1 ? 'mi número' : 'mis números'}: ${nums}).\n\nSon mil boletas de $20.000 para que unos niños tengan dónde jugar. Mil personas. Una misma montaña.\n¿Encendemos la tuya? ${link}`;
     $('#shareWa').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+    // La imagen se prepara desde ya: así, al tocar "Compartir", el celular abre su menú al instante
+    data.texto = texto;
+    data.historia = generarHistoria(data);
   }
 
   function cerrar() {
@@ -216,7 +219,7 @@
     catch { prompt('Copia este texto:', txt); }
   }
   $('#shareCopy').addEventListener('click', () => ultima && copiar(enlace(ultima.ref), 'Tu enlace quedó copiado'));
-  $('#shareStory').addEventListener('click', () => ultima && historia(ultima));
+  $('#shareStory').addEventListener('click', () => ultima && compartirHistoria(ultima));
 
   // ── Confeti de luz ──
   function confeti() {
@@ -252,7 +255,8 @@
   }
 
   // ── Historia para Instagram / WhatsApp (1080 × 1920) ──
-  async function historia(data) {
+  // data.encendida = true cuando la tribu ya verificó el pago
+  async function generarHistoria(data) {
     await document.fonts.ready;
     const W = 1080, H = 1920;
     const c = document.createElement('canvas');
@@ -301,10 +305,10 @@
 
     g.fillStyle = '#f4ecdf';
     g.font = '300 92px Fraunces, serif';
-    g.fillText('Encendí una luz', W / 2, 400);
+    g.fillText(data.encendida ? 'Mi luz ya está' : 'Encendí una luz', W / 2, 400);
     g.font = 'italic 300 92px Fraunces, serif';
     g.fillStyle = '#ffc861';
-    g.fillText('para su cancha.', W / 2, 505);
+    g.fillText(data.encendida ? 'encendida.' : 'para su cancha.', W / 2, 505);
 
     // Números
     const nums = data.numeros.map(n => B().pad3(n));
@@ -333,16 +337,30 @@
     g.fillText(enlace(data.ref).replace(/^https?:\/\//, ''), W / 2, 1780);
 
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-    const archivo = new File([blob], `barax-${nums[0]}.png`, { type: 'image/png' });
+    return new File([blob], `barax-${nums[0]}.png`, { type: 'image/png' });
+  }
+
+  // Abre el menú de compartir del celular (Instagram, WhatsApp…) con la imagen y el enlace.
+  async function compartirHistoria(data) {
+    const link = enlace(data.ref);
+    const texto = data.texto || `${data.encendida ? 'Mi luz ya está encendida' : 'Encendí una luz'} para la cancha de los niños de Altos de la Torre con la tribu Baráx ⚽✨\n¿Encendemos la tuya? ${link}`;
+    // El enlace queda copiado: en Instagram se pega con el sticker "Enlace"
+    try { navigator.clipboard?.writeText(link).catch(() => {}); } catch { /* sin portapapeles */ }
+    const archivo = await (data.historia || (data.historia = generarHistoria(data)));
     if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-      try { await navigator.share({ files: [archivo], text: `¿Encendemos la tuya? ${enlace(data.ref)}` }); return; } catch { /* cancelado */ }
+      try {
+        await navigator.share({ files: [archivo], text: texto });
+        B().toast('Tu enlace quedó copiado: en Instagram pégalo con el sticker «Enlace» ✨');
+        return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(archivo);
     a.download = archivo.name;
     a.click();
-    B().toast('Tu historia se descargó. Súbela y etiquétanos ✨');
+    B().toast('Tu historia se descargó y tu enlace quedó copiado. Súbela y pega el enlace ✨');
   }
+  window.BaraxHistoria = { compartir: compartirHistoria, generar: generarHistoria };
 
   function cargarImagen(src) {
     return new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
