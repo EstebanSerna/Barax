@@ -58,6 +58,8 @@
     .persona span { flex: 1 1 200px; }
     .persona small { color: var(--mute); display: block; }
     .persona.off { opacity: .5; }
+    .persona.pide { margin: 0 -12px; padding: 14px 12px; border-radius: 12px; background: rgba(255,200,97,.07); border-top-color: transparent; }
+    .persona.pide b::after { content: ' · pide acceso'; color: var(--gold); font-weight: 600; font-size: .8rem; }
     .aviso { color: var(--gold); font-size: .9rem; }
     @media (max-width: 600px) { body { padding: 18px 14px; } h1 { font-size: 1.8rem; } .tabs { display: flex; flex-wrap: wrap; gap: 6px; } }
   </style>
@@ -75,7 +77,7 @@
 
   <section class="equipo" id="equipo" hidden>
     <h2>Equipo de verificación</h2>
-    <p>Crea una cuenta para cada persona de la tribu que va a revisar los pagos. Cada quien entra en <b>/admin</b> con su usuario y su clave, y en cada compra queda registrado quién la aprobó.</p>
+    <p>Las personas de la tribu pueden pedir su usuario desde <b>Acceso tribu → Crear mi usuario</b>: aparecen aquí y tú decides si les das acceso. También puedes crear una cuenta tú misma abajo. En cada compra queda registrado quién la aprobó.</p>
     <form id="nuevo">
       <input name="nombre" placeholder="Nombre (ej. Maritza)" required maxlength="60">
       <input name="usuario" placeholder="Usuario (ej. maritza)" required maxlength="40" autocapitalize="none" spellcheck="false">
@@ -214,9 +216,11 @@
           $('#equipo').hidden = !$('#equipo').hidden;
           if (!$('#equipo').hidden) { cargarEquipo(); $('#equipo').scrollIntoView({ behavior: 'smooth' }); $('#nuevo [name=nombre]').focus(); }
         };
-        // Mientras no exista nadie en el equipo, la sección aparece abierta
+        // La sección aparece abierta si no hay nadie todavía o si alguien está pidiendo acceso
         const gente = await (await api('/api/admin/equipo')).json();
-        if (!gente.length) { $('#equipo').hidden = false; cargarEquipo(); }
+        const piden = gente.filter(p => p.solicitud).length;
+        if (piden) $('#btnEquipo').textContent = `Equipo · ${piden} ${piden === 1 ? 'solicitud' : 'solicitudes'} por aprobar`;
+        if (!gente.length || piden) { $('#equipo').hidden = false; cargarEquipo(); }
       }
     })();
 
@@ -225,6 +229,32 @@
       const cont = $('#personas'); cont.innerHTML = '';
       if (!gente.length) cont.append(el('p', 'msg', 'Todavía no hay nadie. Crea la primera cuenta arriba.'));
       gente.forEach(p => {
+        if (p.solicitud) {
+          const fila = el('div', 'persona pide');
+          const info = el('span'); info.append(el('b', '', p.nombre), el('small', '', `Usuario: ${p.usuario}${p.telefono ? ' · Cel. ' + p.telefono : ''}`));
+          const si = el('button', 'btn ok', 'Aprobar acceso');
+          si.onclick = async () => {
+            if (!confirm(`¿Darle acceso a ${p.nombre}? Podrá ver los comprobantes y aprobar pagos.`)) return;
+            await api(`/api/admin/equipo/${p.id}/aprobar`, { method: 'POST', body: '{}' });
+            aviso(`${p.nombre} ya puede entrar con su usuario "${p.usuario}".`);
+            cargarEquipo();
+          };
+          const no = el('button', 'btn no', 'Rechazar');
+          no.onclick = async () => {
+            if (!confirm(`¿Rechazar la solicitud de ${p.nombre}?`)) return;
+            await api(`/api/admin/equipo/${p.id}/rechazar`, { method: 'POST', body: '{}' });
+            cargarEquipo();
+          };
+          fila.append(info, si, no);
+          if (p.telefono) {
+            const wa = el('a', 'btn', 'WhatsApp');
+            wa.href = `https://wa.me/57${p.telefono}?text=${encodeURIComponent(`Hola, ${p.nombre.split(' ')[0]} ✨ Ya tienes acceso al panel de la tribu Baráx. Entra en ${location.origin}/admin con tu usuario "${p.usuario}" y tu clave.`)}`;
+            wa.target = '_blank'; wa.rel = 'noopener';
+            fila.append(wa);
+          }
+          cont.append(fila);
+          return;
+        }
         const fila = el('div', 'persona' + (p.activo ? '' : ' off'));
         const info = el('span'); info.append(el('b', '', p.nombre), el('small', '', `Usuario: ${p.usuario} · ${p.revisadas} revisadas${p.activo ? '' : ' · desactivada'}`));
         const clave = el('button', 'btn', 'Cambiar clave');

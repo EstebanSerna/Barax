@@ -56,6 +56,9 @@ db.exec(`
 `);
 // Quién aprobó o rechazó cada compra
 try { db.exec('ALTER TABLE compras ADD COLUMN revisado_por TEXT'); } catch { /* ya existe */ }
+// Solicitudes de acceso: quien se registra queda esperando a que la administración lo apruebe
+try { db.exec('ALTER TABLE usuarios ADD COLUMN solicitud INTEGER NOT NULL DEFAULT 0'); } catch { /* ya existe */ }
+try { db.exec('ALTER TABLE usuarios ADD COLUMN telefono TEXT'); } catch { /* ya existe */ }
 
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function codigoAleatorio(largo) {

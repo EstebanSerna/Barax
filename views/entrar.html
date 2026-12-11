@@ -25,6 +25,12 @@
     button { width: 100%; margin-top: 10px; padding: 15px; border: 0; border-radius: 999px; background: linear-gradient(120deg, #ffd88a, #ffb03b); color: #1a1205; font: inherit; font-weight: 700; cursor: pointer; }
     button:disabled { opacity: .6; }
     .error { min-height: 1.5em; margin-top: 14px; color: var(--rose); font-size: .9rem; }
+    .cambio { margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: .92rem; }
+    .cambio button { width: auto; margin: 10px 0 0; padding: 11px 22px; background: none; border: 1px solid rgba(255,200,97,.45); color: var(--gold); }
+    form[hidden], .listo[hidden] { display: none; }
+    .listo { width: min(380px, 100%); text-align: center; }
+    .listo p { color: var(--dim); margin: 10px 0 22px; }
+    small.ayuda { display: block; margin-top: 5px; color: var(--mute); font-size: .78rem; }
   </style>
 </head>
 <body>
@@ -37,9 +43,53 @@
     <label><span>Clave</span><input name="clave" type="password" autocomplete="current-password" required></label>
     <button type="submit">Entrar</button>
     <p class="error" id="err" role="alert"></p>
+    <div class="cambio">
+      ¿Eres de la tribu y aún no tienes usuario?<br>
+      <button type="button" data-ir="registro">Crear mi usuario</button>
+    </div>
   </form>
+
+  <form id="registro" hidden>
+    <img src="/img/barax-simbolo.png" alt="Baráx">
+    <p class="eyebrow">Tribu Baráx</p>
+    <h1>Crea tu <em>usuario</em></h1>
+    <p class="sub">La administración aprueba tu acceso. Cuando lo haga, entras con estos datos.</p>
+    <label><span>Nombre y apellido</span><input name="nombre" autocomplete="name" required maxlength="60"></label>
+    <label><span>Celular</span><input name="telefono" inputmode="tel" autocomplete="tel" required maxlength="13" placeholder="300 000 0000"></label>
+    <label><span>Usuario</span><input name="usuario" autocapitalize="none" spellcheck="false" required maxlength="40" placeholder="ej. maritza"><small class="ayuda">Sin espacios. Con él vas a entrar.</small></label>
+    <label><span>Clave</span><input name="clave" type="password" autocomplete="new-password" required minlength="8"><small class="ayuda">Mínimo 8 caracteres.</small></label>
+    <button type="submit">Pedir acceso</button>
+    <p class="error" id="errReg" role="alert"></p>
+    <div class="cambio">
+      ¿Ya tienes usuario?<br>
+      <button type="button" data-ir="f">Entrar</button>
+    </div>
+  </form>
+
+  <div class="listo" id="listo" hidden>
+    <img src="/img/barax-simbolo.png" alt="Baráx" style="width:84px">
+    <p class="eyebrow">Solicitud enviada</p>
+    <h1>Gracias por <em>sumarte</em></h1>
+    <p>Tu usuario quedó esperando la aprobación de la administración. Cuando te avisen, entra aquí con tu usuario y tu clave.</p>
+    <div class="cambio"><button type="button" data-ir="f">Volver a entrar</button></div>
+  </div>
   <script>
     const f = document.getElementById('f');
+    const reg = document.getElementById('registro');
+    const ver = id => { ['f', 'registro', 'listo'].forEach(x => document.getElementById(x).hidden = x !== id); scrollTo(0, 0); };
+    document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ver(b.dataset.ir));
+    reg.addEventListener('submit', async e => {
+      e.preventDefault();
+      const b = reg.querySelector('button[type=submit]'); b.disabled = true;
+      const err = document.getElementById('errReg'); err.textContent = '';
+      try {
+        const r = await fetch('/api/solicitar-acceso', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nombre: reg.nombre.value.trim(), telefono: reg.telefono.value, usuario: reg.usuario.value.trim(), clave: reg.clave.value }) });
+        if (r.ok) { reg.reset(); ver('listo'); }
+        else { const d = await r.json().catch(() => ({})); err.textContent = d.error || 'No pudimos enviar tu solicitud.'; }
+      } catch { err.textContent = 'Sin conexión. Intenta de nuevo.'; }
+      b.disabled = false;
+    });
     f.addEventListener('submit', async e => {
       e.preventDefault();
       const b = f.querySelector('button'); b.disabled = true;

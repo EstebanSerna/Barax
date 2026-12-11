@@ -305,12 +305,37 @@ app.post('/api/entrar', limitador(8, 15 * 60 * 1000), (req, res) => {
     crearSesion(res, req, 0);
     return res.json({ ok: true });
   }
-  const u = db.prepare('SELECT * FROM usuarios WHERE usuario = ? AND activo = 1').get(usuario);
+  const u = db.prepare('SELECT * FROM usuarios WHERE usuario = ?').get(usuario);
   if (u && claveCorrecta(clave, u.clave)) {
+    if (u.solicitud) return res.status(403).json({ error: 'Tu solicitud está esperando la aprobación de la administración. Te avisamos cuando quede lista.' });
+    if (!u.activo) return res.status(403).json({ error: 'Tu acceso está desactivado. Habla con la administración.' });
     crearSesion(res, req, u.id);
     return res.json({ ok: true });
   }
   res.status(401).json({ error: 'Usuario o clave incorrectos.' });
+});
+
+// Alguien de la tribu pide su propio usuario; no puede entrar hasta que la administración lo apruebe
+app.post('/api/solicitar-acceso', limitador(5, 60 * 60 * 1000), (req, res) => {
+  const nombre = limpiar(req.body?.nombre, 60);
+  const telefono = soloDigitos(req.body?.telefono).slice(-10);
+  const usuario = limpiar(req.body?.usuario, 40).toLowerCase();
+  const clave = String(req.body?.clave || '');
+  const errores = [];
+  if (nombre.split(' ').length < 2) errores.push('Escribe tu nombre y apellido.');
+  if (!/^3\d{9}$/.test(telefono)) errores.push('Escribe tu celular de 10 dígitos.');
+  if (!/^[a-z0-9._-]{3,40}$/.test(usuario)) errores.push('El usuario debe tener 3 o más letras o números, sin espacios.');
+  if (clave.length < 8) errores.push('La clave debe tener mínimo 8 caracteres.');
+  if (errores.length) return res.status(400).json({ error: errores.join(' ') });
+  if (usuario === ADMIN_USER.toLowerCase() || db.prepare('SELECT 1 FROM usuarios WHERE usuario = ?').get(usuario)) {
+    return res.status(409).json({ error: 'Ese usuario ya existe. Prueba con otro.' });
+  }
+  if (db.prepare('SELECT COUNT(*) n FROM usuarios WHERE solicitud = 1').get().n >= 30) {
+    return res.status(429).json({ error: 'Hay muchas solicitudes esperando. Intenta más tarde.' });
+  }
+  db.prepare('INSERT INTO usuarios (nombre, usuario, clave, telefono, activo, solicitud) VALUES (?, ?, ?, ?, 0, 1)')
+    .run(nombre, usuario, hashClave(clave), telefono);
+  res.status(201).json({ ok: true });
 });
 
 app.post('/api/salir', (req, res) => {
@@ -325,9 +350,9 @@ app.get('/api/admin/yo', (req, res) => res.json(req.usuario));
 // ── Equipo de verificación (solo administración) ──
 app.get('/api/admin/equipo', soloDueno, (req, res) => {
   const filas = db.prepare(`
-    SELECT u.id, u.nombre, u.usuario, u.activo, u.creado,
+    SELECT u.id, u.nombre, u.usuario, u.telefono, u.activo, u.solicitud, u.creado,
       (SELECT COUNT(*) FROM compras c WHERE c.revisado_por = u.nombre) revisadas
-    FROM usuarios u ORDER BY u.activo DESC, u.nombre`).all();
+    FROM usuarios u ORDER BY u.solicitud DESC, u.activo DESC, u.nombre`).all();
   res.json(filas);
 });
 
@@ -347,7 +372,12 @@ app.post('/api/admin/equipo', soloDueno, (req, res) => {
 app.post('/api/admin/equipo/:id/:accion', soloDueno, (req, res) => {
   const u = db.prepare('SELECT * FROM usuarios WHERE id = ?').get(Number(req.params.id));
   if (!u) return res.status(404).json({ error: 'No existe' });
-  if (req.params.accion === 'desactivar') db.prepare('UPDATE usuarios SET activo = 0 WHERE id = ?').run(u.id);
+  if (req.params.accion === 'aprobar') db.prepare('UPDATE usuarios SET activo = 1, solicitud = 0 WHERE id = ?').run(u.id);
+  else if (req.params.accion === 'rechazar') {
+    if (!u.solicitud) return res.status(400).json({ error: 'Solo se rechazan solicitudes. Para una cuenta activa usa Desactivar.' });
+    db.prepare('DELETE FROM usuarios WHERE id = ?').run(u.id);
+  }
+  else if (req.params.accion === 'desactivar') db.prepare('UPDATE usuarios SET activo = 0 WHERE id = ?').run(u.id);
   else if (req.params.accion === 'activar') db.prepare('UPDATE usuarios SET activo = 1 WHERE id = ?').run(u.id);
   else if (req.params.accion === 'clave') {
     const clave = String(req.body?.clave || '');
