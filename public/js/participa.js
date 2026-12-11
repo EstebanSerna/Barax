@@ -48,7 +48,7 @@
   function setQty(n) {
     qty = Math.min(maximo, Math.max(1, n));
     const out = $('#qtyN');
-    out.textContent = qty;
+    if (document.activeElement !== out || Number(out.value) !== qty) out.value = qty;
     out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump');
     const total = B().fmtMoney(qty * precio);
     $('#qtyTotal').textContent = total;
@@ -56,6 +56,8 @@
     $$('.chip').forEach(c => c.classList.toggle('is-active', Number(c.dataset.set) === qty));
   }
   $$('[data-qty]').forEach(b => b.addEventListener('click', () => setQty(qty + Number(b.dataset.qty))));
+  $('#qtyN').addEventListener('input', e => { const n = parseInt(e.target.value, 10); if (n > 0) setQty(n); });
+  $('#qtyN').addEventListener('blur', e => { e.target.value = qty; });
   $$('[data-set]').forEach(b => b.addEventListener('click', () => setQty(Number(b.dataset.set))));
 
   // ── Navegación entre pasos ──

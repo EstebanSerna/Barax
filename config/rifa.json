@@ -2,67 +2,67 @@
   "nombre": "Baráx",
   "lema": "Mil luces para una misma montaña",
   "comunidad": {
-    "nombre": "Una cancha para los niños de [nombre de la comunidad]",
-    "lugar": "[Barrio / Comuna], Medellín",
-    "descripcion": "Los niños de [nombre de la comunidad] ya saben jugar. Lo que les falta es el lugar. Vamos a construirles una cancha: un espacio propio para correr, caerse, levantarse y volver a jugar.",
-    "causaCorta": "la cancha de los niños de [nombre de la comunidad]"
+    "nombre": "Una cancha para los niños de Altos de la Torre",
+    "lugar": "Altos de la Torre · Comuna 8, Medellín",
+    "descripcion": "Los niños de Altos de la Torre ya saben jugar. Lo que les falta es el lugar. Vamos a construirles una cancha: un espacio propio para correr, caerse, levantarse y volver a jugar.",
+    "causaCorta": "la cancha de los niños de Altos de la Torre"
   },
   "destino": [
     {
       "titulo": "El terreno",
-      "detalle": "[Adecuación y nivelación del espacio donde va a quedar la cancha]",
-      "porcentaje": 40
+      "detalle": "Adecuar y nivelar el espacio donde va a quedar la cancha.",
+      "porcentaje": 25
     },
     {
       "titulo": "La cancha",
-      "detalle": "[Superficie, demarcación, porterías y mallas]",
-      "porcentaje": 35
+      "detalle": "La superficie, la demarcación, las porterías y las mallas.",
+      "porcentaje": 50
     },
     {
       "titulo": "Para jugar",
-      "detalle": "[Balones, petos y lo necesario para el primer partido]",
+      "detalle": "Balones, petos y todo lo necesario para el primer partido.",
       "porcentaje": 25
     }
   ],
   "premio": {
-    "titulo": "[Nombre del premio]",
-    "detalle": "[Descripción del premio, valor aproximado, condiciones de entrega]"
+    "titulo": "Un tatuaje o $1.000.000",
+    "detalle": "Quien gane elige: un tatuaje con el artista @stivens_valenciart, o un millón de pesos."
   },
   "boletas": {
     "total": 1000,
     "precio": 20000,
-    "maximoPorCompra": 20
+    "maximoPorCompra": 1000
   },
   "sorteo": {
-    "fecha": "2027-03-27T22:00:00-05:00",
+    "fecha": "2027-01-22T22:30:00-05:00",
     "loteria": "Lotería de Medellín",
-    "regla": "Gana la boleta cuyo número coincida con las 3 últimas cifras del premio mayor de la Lotería de Medellín en la fecha del sorteo.",
-    "autorizacion": "[Número de autorización de la rifa]"
+    "regla": "Gana la boleta cuyo número coincida con las 3 últimas cifras del premio mayor de la Lotería de Medellín del viernes 22 de enero de 2027.",
+    "autorizacion": ""
   },
   "pago": {
     "instrucciones": "Transfiere el valor exacto y guarda el comprobante. Lo vas a subir en el siguiente paso.",
     "cuentas": [
       {
         "medio": "Nequi",
-        "numero": "[300 000 0000]",
-        "titular": "[Nombre del titular]"
+        "numero": "320 562 8054",
+        "titular": "Maritza Giraldo"
       },
       {
-        "medio": "Bancolombia · Ahorros",
-        "numero": "[000-000000-00]",
-        "titular": "[Nombre del titular]"
+        "medio": "Bancolombia",
+        "numero": "31631095529",
+        "titular": "Maritza Giraldo"
       },
       {
         "medio": "Llave Bre-B",
-        "numero": "[@barax]",
-        "titular": "[Nombre del titular]"
+        "numero": "@edisson3806",
+        "titular": ""
       }
     ]
   },
   "contacto": {
-    "whatsapp": "573000000000",
-    "instagram": "barax",
-    "email": "hola@barax.co"
+    "whatsapp": "573207715974",
+    "instagram": "barax_____",
+    "email": ""
   },
   "historia": {
     "titulo": "Así empezó todo",

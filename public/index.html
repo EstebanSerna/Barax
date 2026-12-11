@@ -241,7 +241,7 @@
           <p class="step__q">¿Cuántas luces quieres encender?</p>
           <div class="qty">
             <button type="button" class="qty__btn" data-qty="-1" aria-label="Menos">−</button>
-            <output class="qty__n" id="qtyN">1</output>
+            <input class="qty__n" id="qtyN" type="number" inputmode="numeric" min="1" value="1" aria-label="Cantidad de boletas">
             <button type="button" class="qty__btn" data-qty="1" aria-label="Más">+</button>
           </div>
           <div class="chips">
@@ -249,9 +249,10 @@
             <button type="button" class="chip" data-set="2">2</button>
             <button type="button" class="chip" data-set="5">5</button>
             <button type="button" class="chip" data-set="10">10</button>
+            <button type="button" class="chip" data-set="20">20</button>
           </div>
           <p class="qty__total">Total: <b id="qtyTotal">$20.000</b></p>
-          <p class="hint">Los números se eligen al azar entre los disponibles. Así es más justo, y más bonito.</p>
+          <p class="hint">Puedes escribir la cantidad que quieras. Los números se eligen al azar entre los disponibles: así es más justo, y más bonito.</p>
           <div class="step__nav"><span></span><button type="button" class="btn btn--gold magnetic" data-next>Continuar</button></div>
         </fieldset>
 

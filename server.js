@@ -290,7 +290,30 @@ app.get('/api/admin/exportar.csv', (req, res) => {
 });
 
 // ───────── estáticos ─────────
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '1h', index: 'index.html' }));
-app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', 'index.html')));
+// La página siempre se pide fresca, y cada archivo que usa lleva la "huella" de su contenido (?v=…).
+// Así, cuando se publica una versión nueva, ningún navegador mezcla estilos viejos con la página nueva.
+const PUBLIC = path.join(__dirname, 'public');
+const huellas = new Map();
+function huella(ruta) {
+  if (!huellas.has(ruta)) {
+    try { huellas.set(ruta, crypto.createHash('sha1').update(fs.readFileSync(path.join(PUBLIC, ruta))).digest('hex').slice(0, 10)); }
+    catch { huellas.set(ruta, null); }
+  }
+  return huellas.get(ruta);
+}
+const paginaHtml = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8')
+  .replace(/(src|href|content)="\/((?:css|js|img)\/[^"?#]+)"/g, (m, attr, ruta) => {
+    const v = huella(ruta);
+    return v ? `${attr}="/${ruta}?v=${v}"` : m;
+  });
+function enviarPagina(req, res, status = 200) {
+  res.status(status).set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }).send(paginaHtml);
+}
+app.get(['/', '/index.html'], (req, res) => enviarPagina(req, res));
+app.use(express.static(PUBLIC, {
+  index: false,
+  setHeaders: res => res.set('Cache-Control', res.req.query.v ? 'public, max-age=31536000, immutable' : 'public, max-age=300'),
+}));
+app.use((req, res) => enviarPagina(req, res, 404));
 
 app.listen(PORT, () => console.log(`✨ Baráx encendido en http://localhost:${PORT}`));

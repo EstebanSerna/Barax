@@ -348,6 +348,9 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 .qty__btn:active { transform: scale(.92); }
 .qty__n { font-family: var(--serif); font-size: clamp(5rem, 12vw, 8rem); font-weight: 300; line-height: 1; min-width: 2ch; text-align: center; color: var(--gold); text-shadow: 0 0 50px rgba(255, 200, 97, .4); font-variant-numeric: tabular-nums; }
 .qty__n.bump { animation: bump .45s var(--ease); }
+input.qty__n { width: 3.2ch; background: none; border: 0; color: var(--gold); font: inherit; font-family: var(--serif); font-size: clamp(4rem, 11vw, 7rem); font-weight: 300; text-align: center; -moz-appearance: textfield; border-bottom: 1px dashed rgba(255, 200, 97, .25); }
+input.qty__n:focus { outline: none; border-bottom-color: var(--gold); }
+input.qty__n::-webkit-outer-spin-button, input.qty__n::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 @keyframes bump { 40% { transform: scale(1.14); } }
 .chips { display: flex; justify-content: center; gap: 10px; margin: 24px 0; }
 .chip { min-width: 54px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-dim); transition: all .3s; }
@@ -519,3 +522,4 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 .historia__arrow { font-size: 2rem; color: var(--gold); transition: transform .5s var(--ease); }
 .historia__card:hover .historia__arrow { transform: translate(6px, -6px); }
 @media (max-width: 560px) { .historia__arrow { display: none; } }
+.drop__preview[hidden], .premio__auth[hidden] { display: none; }

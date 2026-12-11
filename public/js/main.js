@@ -146,6 +146,9 @@
       observe(art);
     });
 
+    // Sin número de autorización todavía: no mostramos la línea
+    if (!cfg.sorteo.autorizacion) $('.premio__auth').hidden = true;
+
     // Video de la historia
     const hl = $('#historiaLink');
     if (cfg.historia && cfg.historia.video) hl.href = cfg.historia.video;
