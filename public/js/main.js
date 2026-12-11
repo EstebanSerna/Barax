@@ -250,28 +250,39 @@
         el.children[2].textContent = a.ciudad ? `· ${a.ciudad}` : '';
         return el;
       };
-      const fill = (id, list, dur) => {
-        const track = $(id);
-        track.innerHTML = '';
-        if (!list.length) {
-          const e = document.createElement('span');
-          e.className = 'pill pill--empty';
-          e.textContent = 'Aquí va a estar tu nombre. Y el de todos los que digan sí.';
-          list = [null, null, null];
-          list.forEach(() => track.appendChild(e.cloneNode(true)));
+      // Cada banda tiene UNA sola pista con el contenido repetido dos veces.
+      // Se desplaza -50 %: así las dos mitades nunca se desfasan ni se montan.
+      const huella = JSON.stringify(apoyos.map(a => a.nombre + a.ciudad));
+      if (huella !== loadMuro.huella) {
+        loadMuro.huella = huella;
+        const bandas = $$('.marquee');
+        if (!apoyos.length) {
+          bandas[0].classList.add('marquee--empty');
+          bandas[0].innerHTML = '<div class="marquee__track"><span class="pill pill--empty"></span></div>';
+          $('.pill--empty', bandas[0]).textContent = 'Aquí va a estar tu nombre. Y el de todos los que digan sí.';
+          bandas[1].hidden = true;
         } else {
-          // Repetimos para que la banda nunca quede vacía
-          let items = list.slice();
-          while (items.length < 12) items = items.concat(list);
-          items.forEach(a => track.appendChild(pill(a)));
+          const mitad = Math.ceil(apoyos.length / 2);
+          const filas = [apoyos.slice(0, mitad), apoyos.slice(mitad).length ? apoyos.slice(mitad) : apoyos.slice(0, mitad)];
+          bandas.forEach((banda, i) => {
+            banda.hidden = false;
+            banda.classList.remove('marquee--empty');
+            let items = filas[i].slice();
+            while (items.length < 8) items = items.concat(filas[i]);
+            const track = document.createElement('div');
+            track.className = 'marquee__track';
+            track.style.setProperty('--dur', Math.max(30, items.length * 4.5) + 's');
+            for (let copia = 0; copia < 2; copia++) {
+              items.forEach(a => {
+                const el = pill(a);
+                if (copia) el.setAttribute('aria-hidden', 'true');
+                track.appendChild(el);
+              });
+            }
+            banda.replaceChildren(track);
+          });
         }
-        track.parentElement.appendChild(track.cloneNode(true)).setAttribute('aria-hidden', 'true');
-        $$('.marquee__track', track.parentElement).forEach(t => t.style.setProperty('--dur', dur + 's'));
-      };
-      $$('.marquee').forEach(m => $$('.marquee__track', m).slice(1).forEach(t => t.remove()));
-      const mitad = Math.ceil(apoyos.length / 2);
-      fill('#marquee1', apoyos.slice(0, mitad), Math.max(35, mitad * 5));
-      fill('#marquee2', apoyos.slice(mitad).length ? apoyos.slice(mitad) : apoyos.slice(0, mitad), Math.max(40, mitad * 6));
+      }
 
       const msgs = $('#mensajes');
       msgs.innerHTML = '';

@@ -160,7 +160,7 @@
         <li class="paso reveal"><span class="paso__n">01</span><h3>Elige cuántas</h3><p>Una boleta ya es un sí. Si quieres, toma varias.</p></li>
         <li class="paso reveal"><span class="paso__n">02</span><h3>Transfiere</h3><p>Nequi, Bancolombia o Bre-B. Guarda el comprobante.</p></li>
         <li class="paso reveal"><span class="paso__n">03</span><h3>Sube el comprobante</h3><p>Con tus datos. Nada más.</p></li>
-        <li class="paso reveal"><span class="paso__n">04</span><h3>Recibe tus números</h3><p>El azar los elige por ti. Y una luz se enciende junto a la cancha.</p></li>
+        <li class="paso reveal"><span class="paso__n">04</span><h3>Recibe tus números</h3><p>El azar los elige y los reserva. Cuando la tribu confirma tu pago, tu luz se enciende junto a la cancha.</p></li>
       </ol>
     </section>
 
@@ -209,12 +209,8 @@
         <h2 class="section__title reveal">Gracias a quienes <em>ya están aquí</em></h2>
         <p class="section__lead reveal">Cada nombre es alguien que eligió estar. No por obligación. Por amor a unos niños que, quizá, nunca va a conocer.</p>
       </div>
-      <div class="marquee" aria-label="Personas que apoyan">
-        <div class="marquee__track" id="marquee1"></div>
-      </div>
-      <div class="marquee marquee--reverse" aria-hidden="true">
-        <div class="marquee__track" id="marquee2"></div>
-      </div>
+      <div class="marquee" aria-label="Personas que apoyan"></div>
+      <div class="marquee marquee--reverse" aria-hidden="true"></div>
 
       <div class="gratitud__grid">
         <div class="mensajes" id="mensajes"></div>
@@ -317,8 +313,8 @@
         <h2 class="section__title reveal">Lo que quizá <em>te estás preguntando</em></h2>
       </div>
       <div class="faq__list">
-        <details class="reveal"><summary>¿Cómo se eligen mis números?</summary><p>Cuando envías tu comprobante, el sistema escoge al azar entre los números que siguen libres, del 000 al 999. Nadie los elige a dedo.</p></details>
-        <details class="reveal"><summary>¿Cuándo queda confirmada mi boleta?</summary><p>Apenas validamos tu transferencia. Tus números quedan reservados desde el primer momento, y en el muro pasan de "en verificación" a "encendida".</p></details>
+        <details class="reveal"><summary>¿Cómo se eligen mis números?</summary><p>Apenas subes tu comprobante, el sistema escoge al azar entre los números que siguen libres, del 000 al 999, y los reserva para ti. Nunca se repite un número que ya esté reservado o aprobado. Nadie los elige a dedo.</p></details>
+        <details class="reveal"><summary>¿Cuándo queda confirmada mi boleta?</summary><p>Cuando la tribu Baráx comprueba que el dinero ingresó a la cuenta. Mientras tanto, tus números quedan reservados a tu nombre y aparecen "en verificación". Al aprobarse, pasan a "encendida".</p></details>
         <details class="reveal"><summary>¿Cómo se define el ganador?</summary><p data-cfg="sorteo.regla"></p></details>
         <details class="reveal"><summary>¿Qué pasa si mi comprobante no es válido?</summary><p>Te escribimos al celular. Si no se puede verificar el pago, los números se liberan para que alguien más pueda tomarlos.</p></details>
         <details class="reveal"><summary>¿Cómo sé que la plata llega a la cancha?</summary><p>Vamos a compartir cada etapa: el terreno, la obra, el primer partido. Con fotos, cifras y la voz de los niños. La transparencia también es una forma de cuidar.</p></details>
@@ -329,7 +325,14 @@
   <footer class="footer">
     <div class="footer__top">
       <p class="footer__big">Gracias por<br><em>estar.</em></p>
-      <img class="footer__logo" src="/img/barax-simbolo.png" alt="Símbolo de Baráx" loading="lazy">
+      <figure class="hug" aria-label="El símbolo de Baráx abre los brazos y te abraza">
+        <div class="hug__fig">
+          <img class="hug__cuerpo" src="/img/abrazo-cuerpo.png" alt="" loading="lazy">
+          <img class="hug__brazo hug__brazo--izq" src="/img/abrazo-brazo-izq.png" alt="" loading="lazy">
+          <img class="hug__brazo hug__brazo--der" src="/img/abrazo-brazo-der.png" alt="" loading="lazy">
+        </div>
+        <figcaption class="hug__txt">Este abrazo es para ti.</figcaption>
+      </figure>
     </div>
     <div class="footer__row">
       <span>Baráx · Medellín</span>
@@ -342,13 +345,15 @@
   <div class="reveal-modal" id="revealModal" role="dialog" aria-modal="true" aria-labelledby="revealTitle" hidden>
     <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
     <div class="reveal-modal__inner">
-      <p class="eyebrow" id="revealEyebrow">Tu luz ya está encendida</p>
+      <p class="eyebrow" id="revealEyebrow">Tus números quedaron reservados</p>
       <h2 id="revealTitle" class="reveal-modal__title">Gracias, <em id="revealName"></em></h2>
-      <p class="reveal-modal__sub">Estos son tus números:</p>
+      <p class="reveal-modal__sub">El azar eligió estos números para ti. Ya nadie más puede tomarlos:</p>
       <div class="slots" id="slots"></div>
       <p class="reveal-modal__note">
         Código de tu compra: <b id="revealCode"></b>.<br>
-        Tu pago está en verificación. Guarda este código: con él puedes consultar tus números.
+        Ahora la tribu Baráx revisa que el dinero haya ingresado a la cuenta.
+        Cuando lo confirme, tu boleta queda aprobada y tu luz se enciende en la montaña.
+        Puedes consultar el estado en <a href="#consulta">Mi boleta</a>.
       </p>
       <div class="share">
         <p class="share__title">Ahora, contagia la luz</p>

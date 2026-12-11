@@ -265,6 +265,7 @@ app.post('/api/admin/compras/:id/:accion', (req, res) => {
   const nota = limpiar(req.body?.nota, 200) || null;
   if (req.params.accion === 'aprobar') {
     if (c.estado === 'rechazada') return res.status(409).json({ error: 'Esta compra fue rechazada y sus números se liberaron. Pide a la persona registrarse de nuevo.' });
+    if (c.estado === 'aprobada') return res.json({ ok: true });
     db.prepare(`UPDATE compras SET estado = 'aprobada', nota_admin = ?, revisado = datetime('now') WHERE id = ?`).run(nota, c.id);
   } else if (req.params.accion === 'rechazar') {
     db.exec('BEGIN');

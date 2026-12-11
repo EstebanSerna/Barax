@@ -54,7 +54,7 @@
   <div class="kpis" id="kpis"></div>
   <div class="bar">
     <div class="tabs" id="tabs">
-      <button data-e="pendiente" class="on">Por verificar</button>
+      <button data-e="pendiente" class="on">Por verificar pago</button>
       <button data-e="aprobada">Aprobadas</button>
       <button data-e="rechazada">Rechazadas</button>
       <button data-e="">Todas</button>
@@ -68,13 +68,14 @@
     const $ = s => document.querySelector(s);
     const money = n => '$' + n.toLocaleString('es-CO');
     const pad = n => String(n).padStart(3, '0');
-    let estado = 'pendiente', q = '';
+    let estado = 'pendiente', q = '', ultimas = [];
 
     function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
     async function cargar() {
       const r = await fetch(`/api/admin/compras?estado=${estado}&q=${encodeURIComponent(q)}`);
       const { compras, stats: s } = await r.json();
+      ultimas = compras;
       $('#kpis').innerHTML = '';
       [[money(s.recaudado), 'confirmado'], [s.aprobadas, 'boletas aprobadas'], [s.pendientes, 'por verificar'], [s.disponibles, 'disponibles'], [s.personas, 'personas']]
         .forEach(([v, l]) => { const k = el('div', 'kpi'); k.append(el('b', '', v), el('span', '', l)); $('#kpis').append(k); });
@@ -122,6 +123,11 @@
 
     async function accion(id, tipo, c) {
       let nota = '';
+      if (tipo === 'aprobar') {
+        const fila = ultimas.find(x => x.id === id);
+        const ok = confirm(`Antes de aprobar:\n\n¿Comprobaste en la cuenta que ingresaron ${money(fila.total)} de ${fila.nombre}?\n\nAl aprobar, sus números (${fila.numeros.map(pad).join(', ')}) quedan confirmados y su luz se enciende en la página.`);
+        if (!ok) return;
+      }
       if (tipo === 'rechazar') {
         nota = prompt(`¿Rechazar la compra de ${c.nombre}? Sus números quedarán libres.\nMotivo (opcional):`);
         if (nota === null) return;

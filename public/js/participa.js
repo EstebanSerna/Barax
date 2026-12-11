@@ -209,6 +209,7 @@
     document.body.classList.remove('is-locked');
   }
   $('#revealClose').addEventListener('click', cerrar);
+  modal.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) cerrar(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) cerrar(); });
 
   const enlace = r => `${location.origin}/r/${r}`;
