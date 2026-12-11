@@ -1,0 +1,18 @@
+{
+  "name": "barax",
+  "version": "1.0.0",
+  "description": "Baráx — Mil luces para una misma montaña. Rifa social para una comunidad de Medellín.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}

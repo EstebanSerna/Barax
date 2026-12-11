@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Baráx · Mil luces para una misma montaña</title>
+  <meta name="description" content="Mil boletas. Mil personas. Una comunidad de Medellín. Enciende una luz con tu boleta de $20.000.">
+  <meta name="theme-color" content="#07060f">
+  <meta property="og:title" content="Baráx · Mil luces para una misma montaña">
+  <meta property="og:description" content="Cada boleta enciende una luz en una comunidad de Medellín. ¿Encendemos la tuya?">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <!-- Intro: una sola luz que se abre -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__spark"></div>
+    <p class="intro__text">Todo empieza con una luz</p>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <a href="#inicio" class="nav__logo" aria-label="Baráx, inicio">
+      <span class="nav__dot"></span>Baráx
+    </a>
+    <nav class="nav__links" aria-label="Secciones">
+      <a href="#manifiesto">Por qué</a>
+      <a href="#causa">La causa</a>
+      <a href="#premio">El premio</a>
+      <a href="#meta">La meta</a>
+      <a href="#gratitud">Gratitud</a>
+      <a href="#consulta">Mi boleta</a>
+    </nav>
+    <a href="#participa" class="btn btn--small btn--gold magnetic">Enciende una luz</a>
+  </header>
+
+  <main>
+    <!-- ═════════ HERO ═════════ -->
+    <section class="hero" id="inicio">
+      <canvas class="hero__canvas" id="montana" aria-hidden="true"></canvas>
+      <div class="hero__content">
+        <p class="eyebrow reveal">Una rifa con alma · Medellín</p>
+        <h1 class="hero__title">
+          <span class="line"><span>Mil luces</span></span>
+          <span class="line"><span>para una misma</span></span>
+          <span class="line"><span><em>montaña.</em></span></span>
+        </h1>
+        <p class="hero__sub reveal">
+          Somos un grupo de líderes que decidió no mirar para otro lado.
+          Mil boletas. Mil personas. Una comunidad que nos recuerda
+          que esta ciudad se sostiene cuando nos sostenemos entre todos.
+        </p>
+        <div class="hero__actions reveal">
+          <a href="#participa" class="btn btn--gold btn--big magnetic">
+            Quiero encender una luz <span class="btn__price">$20.000</span>
+          </a>
+          <a href="#manifiesto" class="btn btn--ghost">Conocer la historia</a>
+        </div>
+      </div>
+      <div class="hero__counter reveal" aria-live="polite">
+        <span class="hero__counter-num" data-stat="aprobadas">0</span>
+        <span class="hero__counter-label">de <b data-stat="total">1000</b> luces<br>ya están encendidas</span>
+      </div>
+      <a href="#manifiesto" class="scroll-hint" aria-label="Bajar">
+        <span></span>
+      </a>
+    </section>
+
+    <!-- ═════════ MANIFIESTO ═════════ -->
+    <section class="manifesto" id="manifiesto">
+      <p class="eyebrow">Por qué existe Baráx</p>
+      <p class="manifesto__text" data-words>
+        No vinimos a salvar a nadie.
+        Nadie aquí está roto.
+        Vinimos a recordar que somos la misma ciudad,
+        que la loma y el valle respiran el mismo aire,
+        y que veinte mil pesos, en las manos correctas,
+        dejan de ser plata y se vuelven presencia.
+      </p>
+      <p class="manifesto__sign reveal">— Los líderes de Baráx</p>
+    </section>
+
+    <!-- ═════════ LA CAUSA ═════════ -->
+    <section class="section causa" id="causa">
+      <div class="section__head">
+        <p class="eyebrow reveal">La causa</p>
+        <h2 class="section__title reveal">A dónde va <em>tu luz</em></h2>
+      </div>
+      <div class="causa__grid">
+        <article class="causa__card tilt reveal">
+          <p class="causa__place" data-cfg="comunidad.lugar">Medellín</p>
+          <h3 data-cfg="comunidad.nombre">La comunidad</h3>
+          <p data-cfg="comunidad.descripcion"></p>
+        </article>
+        <div class="causa__destino" id="destino"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ PREMIO ═════════ -->
+    <section class="section premio" id="premio">
+      <div class="premio__wrap">
+        <div class="premio__card tilt reveal" id="premioCard">
+          <div class="premio__shine"></div>
+          <p class="eyebrow">El premio</p>
+          <h2 class="premio__title" data-cfg="premio.titulo">El premio</h2>
+          <p class="premio__detail" data-cfg="premio.detalle"></p>
+          <div class="premio__ticket">
+            <span>Boleta</span>
+            <strong>$20.000</strong>
+            <span>1 de 1000</span>
+          </div>
+        </div>
+        <div class="premio__info reveal">
+          <p class="eyebrow">El sorteo</p>
+          <h3 class="premio__date" id="fechaSorteo"></h3>
+          <p class="premio__rule" data-cfg="sorteo.regla"></p>
+          <div class="countdown" id="countdown" aria-label="Tiempo para el sorteo">
+            <div><span data-cd="d">00</span><small>días</small></div>
+            <div><span data-cd="h">00</span><small>horas</small></div>
+            <div><span data-cd="m">00</span><small>min</small></div>
+            <div><span data-cd="s">00</span><small>seg</small></div>
+          </div>
+          <p class="premio__auth">Autorización: <span data-cfg="sorteo.autorizacion"></span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ CÓMO FUNCIONA ═════════ -->
+    <section class="section como" id="como">
+      <div class="section__head">
+        <p class="eyebrow reveal">Cómo participar</p>
+        <h2 class="section__title reveal">Cuatro pasos. <em>Un solo gesto.</em></h2>
+      </div>
+      <ol class="pasos">
+        <svg class="pasos__line" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2 H1000"/></svg>
+        <li class="paso reveal"><span class="paso__n">01</span><h3>Elige cuántas</h3><p>Una boleta ya es un sí. Si quieres, toma varias.</p></li>
+        <li class="paso reveal"><span class="paso__n">02</span><h3>Transfiere</h3><p>Nequi, Bancolombia o Bre-B. Guarda el comprobante.</p></li>
+        <li class="paso reveal"><span class="paso__n">03</span><h3>Sube el comprobante</h3><p>Con tus datos. Nada más.</p></li>
+        <li class="paso reveal"><span class="paso__n">04</span><h3>Recibe tus números</h3><p>El azar los elige por ti. Y una luz se enciende en la montaña.</p></li>
+      </ol>
+    </section>
+
+    <!-- ═════════ LA META ═════════ -->
+    <section class="section meta" id="meta">
+      <div class="section__head">
+        <p class="eyebrow reveal">Cómo vamos</p>
+        <h2 class="section__title reveal">La montaña se está <em>encendiendo</em></h2>
+      </div>
+
+      <div class="meta__top">
+        <div class="meta__big reveal">
+          <span class="meta__money" data-stat="recaudado" data-format="money">$0</span>
+          <span class="meta__of">reunidos de <b data-stat="meta" data-format="money">$20.000.000</b></span>
+        </div>
+        <div class="meta__bar reveal" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="metaBar">
+          <div class="meta__fill" id="metaFill"><span class="meta__tip"></span></div>
+          <div class="meta__pend" id="metaPend"></div>
+          <span class="meta__pct" id="metaPct">0%</span>
+        </div>
+      </div>
+
+      <div class="meta__stats">
+        <div class="stat reveal"><span class="stat__n" data-stat="aprobadas">0</span><span class="stat__l">luces encendidas</span></div>
+        <div class="stat reveal"><span class="stat__n" data-stat="personas">0</span><span class="stat__l">personas que dijeron sí</span></div>
+        <div class="stat reveal"><span class="stat__n" data-stat="pendientes">0</span><span class="stat__l">luces en verificación</span></div>
+        <div class="stat reveal"><span class="stat__n" data-stat="disponibles">1000</span><span class="stat__l">luces esperando dueño</span></div>
+      </div>
+
+      <div class="grid-wrap reveal">
+        <div class="grid-legend">
+          <span><i class="lg lg--on"></i>Encendida</span>
+          <span><i class="lg lg--pend"></i>En verificación</span>
+          <span><i class="lg lg--off"></i>Disponible</span>
+          <span class="grid-hover" id="gridHover">Pasa el cursor sobre un número</span>
+        </div>
+        <div class="grid" id="grid" aria-label="Mapa de las 1000 boletas"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ GRATITUD ═════════ -->
+    <section class="section gratitud" id="gratitud">
+      <div class="section__head">
+        <p class="eyebrow reveal">Muro de gratitud</p>
+        <h2 class="section__title reveal">Gracias a quienes <em>ya están aquí</em></h2>
+        <p class="section__lead reveal">Cada nombre es alguien que eligió estar. No por obligación. Por amor.</p>
+      </div>
+      <div class="marquee" aria-label="Personas que apoyan">
+        <div class="marquee__track" id="marquee1"></div>
+      </div>
+      <div class="marquee marquee--reverse" aria-hidden="true">
+        <div class="marquee__track" id="marquee2"></div>
+      </div>
+
+      <div class="gratitud__grid">
+        <div class="mensajes" id="mensajes"></div>
+        <aside class="contagio reveal">
+          <h3>Quienes más luz han contagiado</h3>
+          <p>Cuando compartes tu enlace, cada boleta que llega por ti suma aquí.</p>
+          <ol id="contagios" class="contagio__list"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═════════ PARTICIPA ═════════ -->
+    <section class="section participa" id="participa">
+      <div class="section__head">
+        <p class="eyebrow reveal">Participa</p>
+        <h2 class="section__title reveal">Tu luz, <em>tu número</em></h2>
+        <p class="section__lead reveal" id="refBanner" hidden></p>
+      </div>
+
+      <form class="wizard reveal" id="wizard" novalidate>
+        <div class="wizard__steps" aria-hidden="true">
+          <span class="is-active">1 · Cuántas</span><span>2 · Tus datos</span><span>3 · Pago</span>
+        </div>
+
+        <!-- Paso 1 -->
+        <fieldset class="step is-active" data-step="1">
+          <legend class="sr-only">Cuántas boletas</legend>
+          <p class="step__q">¿Cuántas luces quieres encender?</p>
+          <div class="qty">
+            <button type="button" class="qty__btn" data-qty="-1" aria-label="Menos">−</button>
+            <output class="qty__n" id="qtyN">1</output>
+            <button type="button" class="qty__btn" data-qty="1" aria-label="Más">+</button>
+          </div>
+          <div class="chips">
+            <button type="button" class="chip is-active" data-set="1">1</button>
+            <button type="button" class="chip" data-set="2">2</button>
+            <button type="button" class="chip" data-set="5">5</button>
+            <button type="button" class="chip" data-set="10">10</button>
+          </div>
+          <p class="qty__total">Total: <b id="qtyTotal">$20.000</b></p>
+          <p class="hint">Los números se eligen al azar entre los disponibles. Así es más justo, y más bonito.</p>
+          <div class="step__nav"><span></span><button type="button" class="btn btn--gold magnetic" data-next>Continuar</button></div>
+        </fieldset>
+
+        <!-- Paso 2 -->
+        <fieldset class="step" data-step="2">
+          <legend class="sr-only">Tus datos</legend>
+          <p class="step__q">Cuéntanos quién eres</p>
+          <div class="fields">
+            <label class="field field--full"><span>Nombre y apellido</span><input name="nombre" autocomplete="name" required maxlength="80" placeholder="Como quieres que te reconozcamos"></label>
+            <label class="field"><span>Cédula o documento</span><input name="documento" inputmode="numeric" required maxlength="15"></label>
+            <label class="field"><span>Celular</span><input name="telefono" inputmode="tel" autocomplete="tel" required maxlength="13" placeholder="300 000 0000"></label>
+            <label class="field"><span>Correo <small>(opcional)</small></span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
+            <label class="field"><span>Ciudad o barrio <small>(opcional)</small></span><input name="ciudad" maxlength="60" placeholder="Envigado, Belén, Bogotá…"></label>
+            <label class="field field--full"><span>Un mensaje para la comunidad <small>(opcional)</small></span><textarea name="mensaje" maxlength="160" rows="2" placeholder="Unas palabras que puedan leer en el muro de gratitud"></textarea></label>
+          </div>
+          <label class="check"><input type="checkbox" name="publico" checked><span>Quiero que mi nombre aparezca en el muro de gratitud (solo nombre e inicial del apellido).</span></label>
+          <div class="step__nav"><button type="button" class="btn btn--ghost" data-prev>Atrás</button><button type="button" class="btn btn--gold magnetic" data-next>Continuar</button></div>
+        </fieldset>
+
+        <!-- Paso 3 -->
+        <fieldset class="step" data-step="3">
+          <legend class="sr-only">Pago y comprobante</legend>
+          <p class="step__q">Transfiere <b id="payTotal">$20.000</b> y sube el comprobante</p>
+          <p class="hint" data-cfg="pago.instrucciones"></p>
+          <div class="cuentas" id="cuentas"></div>
+          <label class="drop" id="drop">
+            <input type="file" name="comprobante" accept="image/*,application/pdf" required>
+            <span class="drop__icon" aria-hidden="true">↑</span>
+            <span class="drop__text"><b>Sube tu comprobante</b><br>Captura de pantalla o PDF · máx. 8 MB</span>
+            <img class="drop__preview" alt="" hidden>
+          </label>
+          <label class="check"><input type="checkbox" name="acepta" required><span>Autorizo a Baráx a tratar mis datos personales solo para gestionar esta rifa, según la Ley 1581 de 2012.</span></label>
+          <p class="form-error" id="formError" role="alert"></p>
+          <div class="step__nav"><button type="button" class="btn btn--ghost" data-prev>Atrás</button><button type="submit" class="btn btn--gold btn--big magnetic" id="submitBtn">Encender mi luz</button></div>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- ═════════ CONSULTA ═════════ -->
+    <section class="section consulta" id="consulta">
+      <div class="consulta__box reveal">
+        <div>
+          <p class="eyebrow">Mi boleta</p>
+          <h2 class="section__title section__title--sm">¿Ya participaste? <em>Mira tus números.</em></h2>
+        </div>
+        <form id="consultaForm" class="consulta__form">
+          <input name="documento" inputmode="numeric" placeholder="Documento" required aria-label="Documento">
+          <input name="telefono" inputmode="tel" placeholder="Celular" required aria-label="Celular">
+          <button class="btn btn--gold" type="submit">Consultar</button>
+        </form>
+        <div id="consultaRes" class="consulta__res" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ PREGUNTAS ═════════ -->
+    <section class="section faq" id="preguntas">
+      <div class="section__head">
+        <p class="eyebrow reveal">Preguntas</p>
+        <h2 class="section__title reveal">Lo que quizá <em>te estás preguntando</em></h2>
+      </div>
+      <div class="faq__list">
+        <details class="reveal"><summary>¿Cómo se eligen mis números?</summary><p>Cuando envías tu comprobante, el sistema escoge al azar entre los números que siguen libres, del 000 al 999. Nadie los elige a dedo.</p></details>
+        <details class="reveal"><summary>¿Cuándo queda confirmada mi boleta?</summary><p>Apenas validamos tu transferencia. Tus números quedan reservados desde el primer momento, y en el muro pasan de "en verificación" a "encendida".</p></details>
+        <details class="reveal"><summary>¿Cómo se define el ganador?</summary><p data-cfg="sorteo.regla"></p></details>
+        <details class="reveal"><summary>¿Qué pasa si mi comprobante no es válido?</summary><p>Te escribimos al celular. Si no se puede verificar el pago, los números se liberan para que alguien más pueda tomarlos.</p></details>
+        <details class="reveal"><summary>¿Cómo sé que la plata llega a la comunidad?</summary><p>Vamos a compartir el proceso con fotos, cifras y testimonios. La transparencia también es una forma de cuidar.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__big">Gracias por<br><em>estar.</em></p>
+    <div class="footer__row">
+      <span>Baráx · Medellín</span>
+      <span id="footerLinks"></span>
+      <span>Hecho con amor, no con prisa.</span>
+    </div>
+  </footer>
+
+  <!-- ═════════ REVELACIÓN ═════════ -->
+  <div class="reveal-modal" id="revealModal" role="dialog" aria-modal="true" aria-labelledby="revealTitle" hidden>
+    <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+    <div class="reveal-modal__inner">
+      <p class="eyebrow" id="revealEyebrow">Tu luz ya está encendida</p>
+      <h2 id="revealTitle" class="reveal-modal__title">Gracias, <em id="revealName"></em></h2>
+      <p class="reveal-modal__sub">Estos son tus números:</p>
+      <div class="slots" id="slots"></div>
+      <p class="reveal-modal__note">
+        Código de tu compra: <b id="revealCode"></b>.<br>
+        Tu pago está en verificación. Guarda este código: con él puedes consultar tus números.
+      </p>
+      <div class="share">
+        <p class="share__title">Ahora, contagia la luz</p>
+        <p class="share__sub">Cada boleta que llegue por tu enlace se suma a tu nombre en el muro.</p>
+        <div class="share__actions">
+          <a class="btn btn--gold magnetic" id="shareWa" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+          <button class="btn btn--ghost" id="shareStory" type="button">Descargar mi historia</button>
+          <button class="btn btn--ghost" id="shareCopy" type="button">Copiar mi enlace</button>
+        </div>
+      </div>
+      <button class="reveal-modal__close" id="revealClose" type="button" aria-label="Cerrar">×</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="/js/montana.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/participa.js"></script>
+</body>
+</html>

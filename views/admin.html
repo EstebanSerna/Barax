@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Baráx · Panel</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --n:#07060f; --n2:#0f0d20; --n3:#17142e; --ink:#f4ecdf; --dim:#b9b0c9; --mute:#7a7290; --gold:#ffc861; --ember:#ff7a3d; --rose:#ff5f7e; --line:rgba(244,236,223,.1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--n); color: var(--ink); font: 15px/1.5 Manrope, system-ui, sans-serif; padding: 28px clamp(16px, 4vw, 48px); }
+    h1 { font-family: Fraunces, serif; font-weight: 400; font-size: 2.2rem; }
+    h1 em { color: var(--gold); font-style: italic; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 24px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .kpi { padding: 18px; border-radius: 16px; background: var(--n2); border: 1px solid var(--line); }
+    .kpi b { display: block; font-family: Fraunces, serif; font-size: 1.9rem; font-weight: 400; color: var(--gold); }
+    .kpi span { color: var(--dim); font-size: .85rem; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .tabs button, .btn { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--dim); font: inherit; font-weight: 600; cursor: pointer; }
+    .tabs button.on { background: var(--gold); border-color: var(--gold); color: #1a1205; }
+    .btn:hover { border-color: var(--gold); color: var(--ink); }
+    input[type=search] { flex: 1; min-width: 220px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--n2); color: var(--ink); font: inherit; }
+    .lista { display: grid; gap: 10px; }
+    .fila { display: grid; grid-template-columns: 90px 1.4fr 1fr 1.2fr auto; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 16px; background: var(--n2); border: 1px solid var(--line); }
+    @media (max-width: 900px) { .fila { grid-template-columns: 1fr; } }
+    .thumb { width: 90px; height: 90px; border-radius: 10px; object-fit: cover; background: var(--n3); cursor: zoom-in; display: grid; place-items: center; color: var(--mute); font-size: .8rem; border: 1px solid var(--line); }
+    .quien b { display: block; font-size: 1.02rem; }
+    .quien small, .meta small { color: var(--mute); display: block; }
+    .nums { display: flex; flex-wrap: wrap; gap: 5px; }
+    .nums span { font-family: Fraunces, serif; padding: 1px 8px; border-radius: 6px; border: 1px solid rgba(255,200,97,.3); color: var(--gold); }
+    .acciones { display: flex; gap: 8px; }
+    .ok { background: var(--gold) !important; color: #1a1205 !important; border-color: var(--gold) !important; }
+    .no:hover { border-color: var(--rose) !important; color: var(--rose) !important; }
+    .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-bottom: 6px; }
+    .tag.pendiente { background: rgba(255,122,61,.15); color: var(--ember); }
+    .tag.aprobada { background: rgba(255,200,97,.15); color: var(--gold); }
+    .tag.rechazada { background: rgba(255,95,126,.15); color: var(--rose); }
+    .vacio { padding: 60px; text-align: center; color: var(--mute); font-family: Fraunces, serif; font-style: italic; font-size: 1.2rem; }
+    .visor { position: fixed; inset: 0; background: rgba(7,6,15,.92); display: grid; place-items: center; padding: 30px; z-index: 10; }
+    .visor[hidden] { display: none; }
+    .visor img, .visor iframe { max-width: 100%; max-height: 90vh; border-radius: 12px; background: #fff; }
+    .visor iframe { width: min(900px, 100%); height: 90vh; }
+    .msg { color: var(--dim); font-style: italic; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>Panel <em>Baráx</em></h1>
+    <a class="btn" href="/api/admin/exportar.csv">Descargar CSV</a>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="bar">
+    <div class="tabs" id="tabs">
+      <button data-e="pendiente" class="on">Por verificar</button>
+      <button data-e="aprobada">Aprobadas</button>
+      <button data-e="rechazada">Rechazadas</button>
+      <button data-e="">Todas</button>
+    </div>
+    <input type="search" id="q" placeholder="Buscar por nombre, documento, celular o código">
+  </div>
+  <div class="lista" id="lista"></div>
+  <div class="visor" id="visor" hidden></div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const money = n => '$' + n.toLocaleString('es-CO');
+    const pad = n => String(n).padStart(3, '0');
+    let estado = 'pendiente', q = '';
+
+    function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+    async function cargar() {
+      const r = await fetch(`/api/admin/compras?estado=${estado}&q=${encodeURIComponent(q)}`);
+      const { compras, stats: s } = await r.json();
+      $('#kpis').innerHTML = '';
+      [[money(s.recaudado), 'confirmado'], [s.aprobadas, 'boletas aprobadas'], [s.pendientes, 'por verificar'], [s.disponibles, 'disponibles'], [s.personas, 'personas']]
+        .forEach(([v, l]) => { const k = el('div', 'kpi'); k.append(el('b', '', v), el('span', '', l)); $('#kpis').append(k); });
+
+      const lista = $('#lista');
+      lista.innerHTML = '';
+      if (!compras.length) { lista.append(el('div', 'vacio', 'Nada por aquí.')); return; }
+      for (const c of compras) {
+        const f = el('div', 'fila');
+        const esPdf = c.comprobante.endsWith('.pdf');
+        const th = esPdf ? el('div', 'thumb', 'PDF') : el('img', 'thumb');
+        if (!esPdf) { th.src = `/api/admin/comprobante/${c.id}`; th.loading = 'lazy'; th.alt = 'Comprobante'; }
+        th.onclick = () => ver(c.id, esPdf);
+
+        const quien = el('div', 'quien');
+        quien.append(el('span', `tag ${c.estado}`, c.estado), el('b', '', c.nombre),
+          el('small', '', `CC ${c.documento} · ${c.telefono}`), el('small', '', [c.email, c.ciudad].filter(Boolean).join(' · ')));
+        if (c.mensaje) quien.append(el('p', 'msg', `“${c.mensaje}”`));
+
+        const meta = el('div', 'meta');
+        meta.append(el('b', '', `${c.cantidad} ${c.cantidad === 1 ? 'boleta' : 'boletas'} · ${money(c.total)}`), el('small', '', `Código ${c.codigo}`),
+          el('small', '', `${c.creado} UTC`), el('small', '', c.ref_origen ? `Invitado por ${c.ref_origen}` : ''));
+
+        const nums = el('div', 'nums');
+        c.numeros.forEach(n => nums.append(el('span', '', pad(n))));
+        if (!c.numeros.length) nums.append(el('small', 'msg', 'Números liberados'));
+
+        const acc = el('div', 'acciones');
+        if (c.estado === 'pendiente') {
+          const a = el('button', 'btn ok', 'Aprobar'); a.onclick = () => accion(c.id, 'aprobar');
+          const n = el('button', 'btn no', 'Rechazar'); n.onclick = () => accion(c.id, 'rechazar', c);
+          acc.append(a, n);
+        } else if (c.estado === 'aprobada') {
+          const n = el('button', 'btn no', 'Anular'); n.onclick = () => accion(c.id, 'rechazar', c);
+          acc.append(n);
+        }
+        const wa = el('a', 'btn', 'WhatsApp');
+        wa.href = `https://wa.me/57${c.telefono}`; wa.target = '_blank';
+        acc.append(wa);
+
+        f.append(th, quien, meta, nums, acc);
+        lista.append(f);
+      }
+    }
+
+    async function accion(id, tipo, c) {
+      let nota = '';
+      if (tipo === 'rechazar') {
+        nota = prompt(`¿Rechazar la compra de ${c.nombre}? Sus números quedarán libres.\nMotivo (opcional):`);
+        if (nota === null) return;
+      }
+      const r = await fetch(`/api/admin/compras/${id}/${tipo}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nota }) });
+      if (!r.ok) alert((await r.json()).error);
+      cargar();
+    }
+
+    function ver(id, pdf) {
+      const v = $('#visor');
+      v.innerHTML = '';
+      const m = pdf ? el('iframe') : el('img');
+      m.src = `/api/admin/comprobante/${id}`;
+      v.append(m);
+      v.hidden = false;
+    }
+    $('#visor').onclick = e => { if (e.target.id === 'visor') e.target.hidden = true; };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#visor').hidden = true; });
+
+    $('#tabs').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+      estado = b.dataset.e; cargar();
+    };
+    let t; $('#q').oninput = e => { clearTimeout(t); t = setTimeout(() => { q = e.target.value; cargar(); }, 300); };
+    cargar();
+    setInterval(cargar, 60000);
+  </script>
+</body>
+</html>

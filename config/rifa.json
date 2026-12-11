@@ -1,0 +1,42 @@
+{
+  "nombre": "Baráx",
+  "lema": "Mil luces para una misma montaña",
+  "comunidad": {
+    "nombre": "[Nombre de la comunidad]",
+    "lugar": "[Barrio / Comuna], Medellín",
+    "descripcion": "[Cuéntanos quiénes son, cómo viven y por qué los elegimos. Dos o tres frases honestas bastan.]"
+  },
+  "destino": [
+    { "titulo": "[Destino 1]", "detalle": "[Qué se hará con esta parte]", "porcentaje": 40 },
+    { "titulo": "[Destino 2]", "detalle": "[Qué se hará con esta parte]", "porcentaje": 35 },
+    { "titulo": "[Destino 3]", "detalle": "[Qué se hará con esta parte]", "porcentaje": 25 }
+  ],
+  "premio": {
+    "titulo": "[Nombre del premio]",
+    "detalle": "[Descripción del premio, valor aproximado, condiciones de entrega]"
+  },
+  "boletas": {
+    "total": 1000,
+    "precio": 20000,
+    "maximoPorCompra": 20
+  },
+  "sorteo": {
+    "fecha": "2027-03-27T22:00:00-05:00",
+    "loteria": "Lotería de Medellín",
+    "regla": "Gana la boleta cuyo número coincida con las 3 últimas cifras del premio mayor de la Lotería de Medellín en la fecha del sorteo.",
+    "autorizacion": "[Número de autorización de la rifa]"
+  },
+  "pago": {
+    "instrucciones": "Transfiere el valor exacto y guarda el comprobante. Lo vas a subir en el siguiente paso.",
+    "cuentas": [
+      { "medio": "Nequi", "numero": "[300 000 0000]", "titular": "[Nombre del titular]" },
+      { "medio": "Bancolombia · Ahorros", "numero": "[000-000000-00]", "titular": "[Nombre del titular]" },
+      { "medio": "Llave Bre-B", "numero": "[@barax]", "titular": "[Nombre del titular]" }
+    ]
+  },
+  "contacto": {
+    "whatsapp": "573000000000",
+    "instagram": "barax",
+    "email": "hola@barax.co"
+  }
+}
