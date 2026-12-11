@@ -67,7 +67,7 @@
     <h1>Panel <em>Baráx</em></h1>
     <div class="yo">
       <span>Hola, <b id="yoNombre"></b></span>
-      <button class="btn" id="btnEquipo" type="button" hidden>Equipo</button>
+      <button class="btn ok" id="btnEquipo" type="button" hidden>＋ Crear usuario verificador</button>
       <a class="btn" href="/api/admin/exportar.csv">Descargar CSV</a>
       <button class="btn" id="salir" type="button">Salir</button>
     </div>
@@ -210,7 +210,13 @@
       $('#yoNombre').textContent = yo.nombre;
       if (yo.rol === 'admin') {
         $('#btnEquipo').hidden = false;
-        $('#btnEquipo').onclick = () => { $('#equipo').hidden = !$('#equipo').hidden; if (!$('#equipo').hidden) cargarEquipo(); };
+        $('#btnEquipo').onclick = () => {
+          $('#equipo').hidden = !$('#equipo').hidden;
+          if (!$('#equipo').hidden) { cargarEquipo(); $('#equipo').scrollIntoView({ behavior: 'smooth' }); $('#nuevo [name=nombre]').focus(); }
+        };
+        // Mientras no exista nadie en el equipo, la sección aparece abierta
+        const gente = await (await api('/api/admin/equipo')).json();
+        if (!gente.length) { $('#equipo').hidden = false; cargarEquipo(); }
       }
     })();
 
