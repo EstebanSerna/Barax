@@ -289,9 +289,16 @@
     }
 
     g.textAlign = 'center';
+    const logo = await cargarImagen('/img/barax-simbolo.png').catch(() => null);
+    if (logo) {
+      const lw = 120, lh = lw * logo.height / logo.width;
+      g.shadowColor = 'rgba(255,110,40,0.6)'; g.shadowBlur = 40;
+      g.drawImage(logo, W / 2 - lw / 2, 50, lw, lh);
+      g.shadowBlur = 0;
+    }
     g.fillStyle = '#ffc861';
-    g.font = '700 30px Manrope, sans-serif';
-    g.fillText('T R I B U   B A R Á X', W / 2, 190);
+    g.font = '700 26px Manrope, sans-serif';
+    g.fillText('T R I B U   B A R Á X', W / 2, 230);
 
     g.fillStyle = '#f4ecdf';
     g.font = '300 92px Fraunces, serif';
@@ -336,6 +343,10 @@
     a.download = archivo.name;
     a.click();
     B().toast('Tu historia se descargó. Súbela y etiquétanos ✨');
+  }
+
+  function cargarImagen(src) {
+    return new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
   }
 
   function wrap(g, text, x, y, max, lh) {

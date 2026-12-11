@@ -11,7 +11,9 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="/img/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/favicon-48.png" type="image/png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preload" href="/img/barax-simbolo.png" as="image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,6 +22,7 @@
 <body>
   <!-- Intro: una sola luz que se abre -->
   <div class="intro" id="intro" aria-hidden="true">
+    <img class="intro__logo" src="/img/barax-simbolo.png" alt="">
     <div class="intro__spark"></div>
     <p class="intro__text">Todo empieza con una luz</p>
   </div>
@@ -29,7 +32,7 @@
 
   <header class="nav" id="nav">
     <a href="#inicio" class="nav__logo" aria-label="Baráx, inicio">
-      <span class="nav__dot"></span>Baráx
+      <img class="nav__logo-img" src="/img/barax-simbolo.png" alt="" width="30" height="32">Baráx
     </a>
     <nav class="nav__links" aria-label="Secciones">
       <a href="#manifiesto">Por qué</a>
@@ -324,7 +327,10 @@
   </main>
 
   <footer class="footer">
-    <p class="footer__big">Gracias por<br><em>estar.</em></p>
+    <div class="footer__top">
+      <p class="footer__big">Gracias por<br><em>estar.</em></p>
+      <img class="footer__logo" src="/img/barax-simbolo.png" alt="Símbolo de Baráx" loading="lazy">
+    </div>
     <div class="footer__row">
       <span>Baráx · Medellín</span>
       <span id="footerLinks"></span>

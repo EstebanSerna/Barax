@@ -11,7 +11,9 @@
   --gold: #ffc861;
   --gold-2: #ffb03b;
   --ember: #ff7a3d;
-  --rose: #ff5f7e;
+  --rose: #ff3d8b;
+  --magenta: #c4127a;
+  --purple: #5b1a9a;
   --line: rgba(244, 236, 223, .1);
   --glass: rgba(255, 255, 255, .04);
   --radius: 22px;
@@ -47,13 +49,17 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
   display: grid; place-items: center; pointer-events: none;
   transition: opacity 1s var(--ease) .2s, visibility 0s 1.2s;
 }
+.intro__logo { position: absolute; width: 88px; opacity: 0; filter: drop-shadow(0 0 30px rgba(255, 120, 40, .55)); animation: logoIn 1.3s var(--ease) .15s forwards; }
+@keyframes logoIn { from { opacity: 0; transform: scale(.7) translateY(10px); filter: drop-shadow(0 0 0 rgba(255,120,40,0)) blur(6px); } to { opacity: 1; transform: none; } }
+.intro.is-done .intro__logo { transform: scale(1.4); opacity: 0; transition: transform 1s var(--ease), opacity .7s; }
 .intro__spark {
+  display: none;
   width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
   box-shadow: 0 0 20px 6px var(--gold), 0 0 80px 20px rgba(255, 176, 59, .5);
   animation: spark 1.6s var(--ease) forwards;
 }
 .intro__text {
-  position: absolute; top: calc(50% + 34px); font-family: var(--serif); font-style: italic;
+  position: absolute; top: calc(50% + 70px); font-family: var(--serif); font-style: italic;
   color: var(--ink-dim); letter-spacing: .02em; opacity: 0; animation: fadeUp 1s var(--ease) .35s forwards;
 }
 .intro.is-done { opacity: 0; visibility: hidden; }
@@ -87,6 +93,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 .nav.is-scrolled { background: rgba(7, 6, 15, .72); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px); padding-block: 12px; border-bottom: 1px solid var(--line); }
 .nav.is-hidden { transform: translateY(-100%); }
 .nav__logo { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; }
+.nav__logo-img { width: 30px; height: auto; filter: drop-shadow(0 0 10px rgba(255, 110, 40, .45)); transition: transform .6s var(--ease); }
+.nav__logo:hover .nav__logo-img { transform: translateY(-3px) scale(1.06); }
 .nav__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px 3px rgba(255, 200, 97, .7); animation: breathe 3s ease-in-out infinite; }
 @keyframes breathe { 50% { box-shadow: 0 0 22px 7px rgba(255, 200, 97, .9); } }
 .nav__links { display: flex; gap: 28px; font-size: .9rem; color: var(--ink-dim); }
@@ -143,7 +151,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 .hero__title .line:nth-child(2) > span { transition-delay: .12s; }
 .hero__title .line:nth-child(3) > span { transition-delay: .24s; }
 .is-ready .hero__title .line > span { transform: none; }
-.hero__title em { font-weight: 300; background: linear-gradient(100deg, var(--gold) 20%, var(--ember) 60%, var(--rose)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .1em; }
+.hero__title em { font-weight: 300; background: linear-gradient(100deg, var(--gold) 10%, var(--ember) 45%, var(--rose) 75%, #b44cff); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .1em; }
 .hero__sub { max-width: 540px; color: var(--ink-dim); font-size: clamp(1rem, 1.25vw, 1.15rem); margin-bottom: 38px; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
 .hero__counter { position: absolute; z-index: 2; right: var(--pad); bottom: 70px; display: flex; align-items: center; gap: 16px; text-align: left; }
@@ -257,7 +265,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 .meta__bar { position: relative; height: 14px; border-radius: 14px; background: rgba(244, 236, 223, .07); overflow: visible; }
 .meta__fill, .meta__pend { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; width: 0; transition: width 2.2s var(--ease); }
 .meta__pend { background: repeating-linear-gradient(-45deg, rgba(255, 200, 97, .22) 0 6px, rgba(255, 200, 97, .1) 6px 12px); }
-.meta__fill { z-index: 1; background: linear-gradient(90deg, var(--rose), var(--ember) 45%, var(--gold)); box-shadow: 0 0 30px rgba(255, 176, 59, .5); }
+.meta__fill { z-index: 1; background: linear-gradient(90deg, var(--purple), var(--magenta) 30%, var(--ember) 65%, var(--gold)); box-shadow: 0 0 30px rgba(255, 176, 59, .5); }
 .meta__tip { position: absolute; right: -6px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #fff6df; box-shadow: 0 0 16px 6px var(--gold), 0 0 50px 12px rgba(255, 176, 59, .6); animation: breathe 2.4s ease-in-out infinite; }
 .meta__pct { position: absolute; right: 0; top: 24px; font-family: var(--serif); font-size: 1.3rem; color: var(--ink-dim); }
 .meta__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 50px; }
@@ -407,7 +415,10 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 
 /* ═════════ FOOTER ═════════ */
 .footer { position: relative; z-index: 2; padding: clamp(80px, 12vw, 160px) var(--pad) 40px; border-top: 1px solid var(--line); overflow: hidden; }
-.footer__big { font-family: var(--serif); font-weight: 300; font-size: clamp(4rem, 15vw, 14rem); line-height: .85; letter-spacing: -.05em; margin-bottom: 60px; }
+.footer__top { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-bottom: 60px; }
+.footer__big { font-family: var(--serif); font-weight: 300; font-size: clamp(4rem, 15vw, 14rem); line-height: .85; letter-spacing: -.05em; }
+.footer__logo { width: clamp(90px, 14vw, 200px); filter: drop-shadow(0 0 50px rgba(255, 100, 40, .35)); animation: floaty 6s ease-in-out infinite; }
+@keyframes floaty { 50% { transform: translateY(-12px); } }
 .footer__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--ink-mute); font-size: .88rem; }
 .footer__row a { color: var(--ink-dim); margin-right: 18px; transition: color .3s; }
 .footer__row a:hover { color: var(--gold); }
